@@ -84,6 +84,7 @@ import {
   createDiscussionMessage,
   deleteDiscussionMessage,
   listBatchDiscussions,
+  updateDiscussionMessageStatus,
 } from '../services/discussionService.js';
 import { WorkspaceResizeHandle } from '../components/WorkspaceResizeHandle.jsx';
 import {
@@ -121,6 +122,7 @@ import { KeyboardShortcutsModal } from '../components/KeyboardShortcutsModal.jsx
 import { AnnotationTemplatesModal } from '../components/AnnotationTemplatesModal.jsx';
 import { PresentationModeOverlay } from '../components/PresentationModeOverlay.jsx';
 import { ImageExportModal } from '../components/ImageExportModal.jsx';
+import { PdfExportModal } from '../components/PdfExportModal.jsx';
 import { OnboardingModal } from '../components/OnboardingModal.jsx';
 import {
   applyTemplateToAnnotation,
@@ -131,7 +133,13 @@ import {
 } from '../services/imageVersioningService.js';
 import { ReplacementApprovalModal } from '../components/ReplacementApprovalModal.jsx';
 import { VersionHistoryModal } from '../components/VersionHistoryModal.jsx';
-import { ReviewMoreActionsMenu } from '../components/ReviewMoreActionsMenu.jsx';
+import { useReviewCall } from '../context/ReviewCallContext.jsx';
+import {
+  getActiveReviewCall,
+  startReviewCall,
+  endReviewCall,
+  subscribeToBatchReviewCall,
+} from '../services/reviewCallService.js';
 import './ReviewWorkspacePage.css';
 
 /**
@@ -149,7 +157,7 @@ export function ReviewWorkspacePage() {
   const currentUserId = user?.id ?? null;
   const canReview = Boolean(
     currentUserId &&
-      (profile?.role === ROLES.REVIEWER || profile?.role === ROLES.ADMIN)
+    (profile?.role === ROLES.REVIEWER || profile?.role === ROLES.ADMIN)
   );
   const isReadOnlyMode = !canReview;
   const creatorNameFallback =
@@ -178,8 +186,12 @@ export function ReviewWorkspacePage() {
   const [toolMode, setToolMode] = useState(
     reviewerPreferences.defaultTool || 'circle'
   );
+  const reviewerColor = useMemo(
+    () => getReviewerColor(currentUserId),
+    [currentUserId]
+  );
   const [activeDrawColor, setActiveDrawColor] = useState(
-    reviewerPreferences.defaultColor || DEFAULT_ANNOTATION_COLOR
+    () => getReviewerColor(currentUserId)
   );
   const [selectedAnnotationIds, setSelectedAnnotationIds] = useState([]);
   const selectedAnnotationId = selectedAnnotationIds[0] || null;
@@ -239,9 +251,7 @@ export function ReviewWorkspacePage() {
     fetchReviewerPreferences(currentUserId || 'guest').then((prefs) => {
       if (isMounted && prefs) {
         setReviewerPreferences(prefs);
-        setActiveDrawColor((prev) =>
-          prev === DEFAULT_ANNOTATION_COLOR ? prefs.defaultColor : prev
-        );
+        setActiveDrawColor(getReviewerColor(currentUserId));
         setToolMode((prev) => (prev === 'circle' ? prefs.defaultTool : prev));
         setActiveDrawStyle((prev) => ({
           ...prev,
@@ -262,7 +272,7 @@ export function ReviewWorkspacePage() {
         nextPrefs
       );
       setReviewerPreferences(saved);
-      setActiveDrawColor(saved.defaultColor);
+      setActiveDrawColor(getReviewerColor(currentUserId));
       setActiveDrawStyle((prev) => ({
         ...prev,
         strokeWidth: saved.defaultStrokeWidth || prev.strokeWidth,
@@ -340,11 +350,47 @@ export function ReviewWorkspacePage() {
   const [isPresentationMode, setIsPresentationMode] = useState(false);
   const [showPresentationAnnotations, setShowPresentationAnnotations] = useState(true);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState(false);
   const [pendingReplacements, setPendingReplacements] = useState([]);
   const [isReplacementModalOpen, setIsReplacementModalOpen] = useState(false);
   const [isVersionHistoryOpen, setIsVersionHistoryOpen] = useState(false);
+  const [activeReviewCall, setActiveReviewCall] = useState(null);
+  const { openReviewCall } = useReviewCall();
   const hasAutoCheckedOnboardingRef = useRef(false);
+
+  // Phase 1 Review Call: Subscribe to batch review call presence
+  useEffect(() => {
+    if (!batchId || !canReview) return;
+
+    let isMounted = true;
+    getActiveReviewCall(batchId).then((call) => {
+      if (isMounted) setActiveReviewCall(call);
+    });
+
+    const unsubscribe = subscribeToBatchReviewCall(batchId, (updatedCall) => {
+      if (isMounted) setActiveReviewCall(updatedCall);
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [batchId, canReview]);
+
+  const handleOpenReviewCall = useCallback(() => {
+    if (!canReview || !batchId) return;
+    openReviewCall({ batchId, batchName: batch?.name || 'Batch Review', float: true });
+  }, [canReview, batchId, batch?.name, openReviewCall]);
+
+  const handleCloseReviewCall = useCallback(() => { }, []);
+
+  const handleReviewCallEnded = useCallback(async () => {
+    if (activeReviewCall?.id) {
+      await endReviewCall(activeReviewCall.id);
+      setActiveReviewCall(null);
+    }
+  }, [activeReviewCall]);
 
   // Auto-launch onboarding on first visit if not yet completed
   useEffect(() => {
@@ -355,7 +401,7 @@ export function ReviewWorkspacePage() {
     let isDone = false;
     try {
       isDone = window.localStorage.getItem(`fc_onboarding_completed_${userId}`) === 'true';
-    } catch {}
+    } catch { }
 
     if (!isDone && !reviewerPreferences.onboardingCompleted) {
       setIsOnboardingModalOpen(true);
@@ -479,8 +525,8 @@ export function ReviewWorkspacePage() {
     const otherPanelWidth = !isSidebarVisible
       ? 0
       : isSidebarCollapsed
-      ? 44
-      : sidebarWidth;
+        ? 44
+        : sidebarWidth;
     const dynamicMax = window.innerWidth - otherPanelWidth - MIN_CANVAS_WIDTH - 20;
     return Math.max(MIN_THUMBNAILS_WIDTH, Math.min(MAX_THUMBNAILS_WIDTH, dynamicMax));
   }, [isSidebarCollapsed, isSidebarVisible, sidebarWidth]);
@@ -490,8 +536,8 @@ export function ReviewWorkspacePage() {
     const otherPanelWidth = !isThumbnailsVisible
       ? 0
       : isThumbnailsCollapsed
-      ? 44
-      : thumbnailsWidth;
+        ? 44
+        : thumbnailsWidth;
     const dynamicMax = window.innerWidth - otherPanelWidth - MIN_CANVAS_WIDTH - 20;
     return Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, dynamicMax));
   }, [isThumbnailsCollapsed, isThumbnailsVisible, thumbnailsWidth]);
@@ -685,6 +731,29 @@ export function ReviewWorkspacePage() {
   const [activeDrawStyle, setActiveDrawStyle] = useState(DEFAULT_ANNOTATION_STYLE);
   const [activeLayerId, setActiveLayerId] = useState('default');
   const [propertiesModalAnnotation, setPropertiesModalAnnotation] = useState(null);
+  const [propertiesModalAnchorEl, setPropertiesModalAnchorEl] = useState(null);
+
+  const handleOpenPropertiesModal = useCallback((ann, anchorEl = null) => {
+    if (!ann) {
+      setPropertiesModalAnnotation(null);
+      setPropertiesModalAnchorEl(null);
+      return;
+    }
+    // Clicking the trigger button again toggles the popover closed
+    if (propertiesModalAnnotation?.id === ann.id) {
+      setPropertiesModalAnnotation(null);
+      setPropertiesModalAnchorEl(null);
+      return;
+    }
+    setPropertiesModalAnnotation(ann);
+    setPropertiesModalAnchorEl(anchorEl || null);
+  }, [propertiesModalAnnotation]);
+
+  const handleClosePropertiesModal = useCallback(() => {
+    setPropertiesModalAnnotation(null);
+    setPropertiesModalAnchorEl(null);
+  }, []);
+
   const [isLayerManagerOpen, setIsLayerManagerOpen] = useState(false);
   const [layerManagerAnchorEl, setLayerManagerAnchorEl] = useState(null);
 
@@ -733,7 +802,7 @@ export function ReviewWorkspacePage() {
       const next = [selectedImageId, ...filtered].slice(0, 15);
       try {
         localStorage.setItem(`fc_recent_images_${batchId}`, JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   }, [batchId, selectedImageId]);
@@ -881,6 +950,7 @@ export function ReviewWorkspacePage() {
         isTemplatesModalOpen ||
         isPreferencesModalOpen ||
         isExportModalOpen ||
+        isPdfModalOpen ||
         isOnboardingModalOpen
       ) return;
 
@@ -962,7 +1032,7 @@ export function ReviewWorkspacePage() {
     };
 
     const run = mutationQueueRef.current.then(wrappedTask, wrappedTask);
-    mutationQueueRef.current = run.catch(() => {});
+    mutationQueueRef.current = run.catch(() => { });
     return run.finally(() => {
       if (annotationId) {
         const currentCount = localMutationIdsRef.current.get(annotationId) ?? 1;
@@ -1246,11 +1316,11 @@ export function ReviewWorkspacePage() {
         rawRow.geometry && Object.keys(rawRow.geometry).length > 0
           ? rawRow.geometry
           : {
-              type: 'circle',
-              cx: Number(rawRow.cx),
-              cy: Number(rawRow.cy),
-              r: Number(rawRow.r),
-            };
+            type: 'circle',
+            cx: Number(rawRow.cx),
+            cy: Number(rawRow.cy),
+            r: Number(rawRow.r),
+          };
 
       if (
         existing &&
@@ -1554,15 +1624,15 @@ export function ReviewWorkspacePage() {
 
     const presenceUser = canReviewRef.current
       ? {
-          user_id: currentUserId,
-          sessionId: localSessionIdRef.current,
-          display_name: creatorNameFallbackRef.current,
-          role: userRoleRef.current,
-          color: userColorRef.current,
-          selectedImageId: selectedImageIdRef.current,
-          selectedAnnotationId: null,
-          followingUserId: followingUserIdRef.current,
-        }
+        user_id: currentUserId,
+        sessionId: localSessionIdRef.current,
+        display_name: creatorNameFallbackRef.current,
+        role: userRoleRef.current,
+        color: userColorRef.current,
+        selectedImageId: selectedImageIdRef.current,
+        selectedAnnotationId: null,
+        followingUserId: followingUserIdRef.current,
+      }
       : null;
 
     const unsubscribe = subscribeToBatchReviewRealtime({
@@ -1794,7 +1864,9 @@ export function ReviewWorkspacePage() {
             authorName,
             authorRole: message.authorRole || 'reviewer',
             message: message.message,
+            status: message.status || 'new',
             createdAt: message.createdAt || message.created_at || new Date().toISOString(),
+            updatedAt: message.updatedAt || message.updated_at || null,
           };
 
           setDiscussionsByAnnotation((prev) => {
@@ -1807,6 +1879,26 @@ export function ReviewWorkspacePage() {
               [annId]: [...currentList, normalizedMsg].sort(
                 (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
               ),
+            };
+          });
+        } else if (action === 'updated' && message) {
+          const annId = message.annotationId || message.annotation_id;
+          if (!annId) return;
+
+          setDiscussionsByAnnotation((prev) => {
+            const currentList = prev[annId] || [];
+            const idx = currentList.findIndex((m) => m.id === message.id);
+            if (idx === -1) return prev;
+            const updated = [...currentList];
+            updated[idx] = {
+              ...updated[idx],
+              ...message,
+              status: message.status || updated[idx].status || 'new',
+              updatedAt: message.updatedAt || message.updated_at || new Date().toISOString(),
+            };
+            return {
+              ...prev,
+              [annId]: updated,
             };
           });
         } else if (action === 'deleted' && annotationId && messageId) {
@@ -1843,7 +1935,7 @@ export function ReviewWorkspacePage() {
             .then((fresh) => {
               if (fresh) setChecklists(fresh);
             })
-            .catch(() => {});
+            .catch(() => { });
         }
       },
       onStatusChange: (status, error) => {
@@ -1987,8 +2079,7 @@ export function ReviewWorkspacePage() {
       if (reason && reason !== 'user click') {
         const name = followedUser?.displayName || 'reviewer';
         setActionNotice(
-          `Stopped following ${name}${
-            reason === 'manual interaction' ? ' due to manual view interaction' : ''
+          `Stopped following ${name}${reason === 'manual interaction' ? ' due to manual view interaction' : ''
           }.`
         );
       }
@@ -2234,7 +2325,7 @@ export function ReviewWorkspacePage() {
   }, [annotationsByImage, images]);
 
   const handleCreateDiscussionMessage = useCallback(
-    async (annotationId, messageText) => {
+    async (annotationId, messageText, status = 'new') => {
       if (!canReview || !currentUserId || !batch?.id) {
         setActionError('Only authorized reviewers can participate in discussions.');
         return false;
@@ -2251,6 +2342,7 @@ export function ReviewWorkspacePage() {
           authorName: creatorNameFallback,
           authorRole: profile?.role || 'reviewer',
           message: trimmed,
+          status,
           mentionableUsers,
         });
 
@@ -2281,8 +2373,8 @@ export function ReviewWorkspacePage() {
           annotationId,
           annotationNumber: targetAnn?.displayNumber,
           details: `${creatorNameFallback} replied to #${targetAnn?.displayNumber || ''}: "${trimmed.slice(0, 100)}"`,
-          metadata: { discussionId: newMsg.id, replyPreview: trimmed.slice(0, 100) },
-        }).catch(() => {});
+          metadata: { discussionId: newMsg.id, replyPreview: trimmed.slice(0, 100), status: newMsg.status },
+        }).catch(() => { });
 
         return true;
       } catch (err) {
@@ -2291,6 +2383,57 @@ export function ReviewWorkspacePage() {
       }
     },
     [allBatchAnnotations, batch?.id, canReview, creatorNameFallback, currentUserId, images, mentionableUsers, profile?.role]
+  );
+
+  const handleUpdateDiscussionStatus = useCallback(
+    async (annotationId, messageId, nextStatus) => {
+      if (!canReview || !currentUserId || !batch?.id) {
+        setActionError('Only authorized reviewers can change comment status.');
+        return false;
+      }
+      try {
+        const updatedMsg = await updateDiscussionMessageStatus({
+          batchId: batch.id,
+          annotationId,
+          messageId,
+          status: nextStatus,
+          userId: currentUserId,
+          isAdmin: profile?.role === 'admin',
+        });
+
+        if (updatedMsg) {
+          setDiscussionsByAnnotation((prev) => {
+            const currentList = prev[annotationId] || [];
+            const idx = currentList.findIndex((m) => m.id === messageId);
+            if (idx === -1) return prev;
+            const updated = [...currentList];
+            updated[idx] = {
+              ...updated[idx],
+              ...updatedMsg,
+              status: nextStatus,
+            };
+            return {
+              ...prev,
+              [annotationId]: updated,
+            };
+          });
+
+          realtimeSubRef.current?.sendDiscussionChange?.({
+            action: 'updated',
+            message: {
+              ...updatedMsg,
+              annotationId,
+              status: nextStatus,
+            },
+          });
+        }
+        return true;
+      } catch (err) {
+        setActionError(err?.message || 'Failed to update comment status.');
+        return false;
+      }
+    },
+    [batch?.id, canReview, currentUserId, profile?.role]
   );
 
   const handleDeleteDiscussionMessage = useCallback(
@@ -2334,12 +2477,12 @@ export function ReviewWorkspacePage() {
         prev.map((c) =>
           c.id === checklistId
             ? {
-                ...c,
-                isCompleted,
-                completedBy: isCompleted ? currentUserId : null,
-                completedByName: isCompleted ? creatorNameFallback : null,
-                completedAt: timestamp,
-              }
+              ...c,
+              isCompleted,
+              completedBy: isCompleted ? currentUserId : null,
+              completedByName: isCompleted ? creatorNameFallback : null,
+              completedAt: timestamp,
+            }
             : c
         )
       );
@@ -2376,7 +2519,7 @@ export function ReviewWorkspacePage() {
             metadata: { checklistId, isCompleted },
           })
             .then((act) => addActivityItem(act))
-            .catch(() => {});
+            .catch(() => { });
         }
       } catch (err) {
         console.error('Failed to toggle checklist item:', err);
@@ -2710,6 +2853,14 @@ export function ReviewWorkspacePage() {
     [currentImageAnnotations.annotations, selectedAnnotationId]
   );
 
+  // Dismiss properties popover if selected annotation changes or is deselected
+  useEffect(() => {
+    if (propertiesModalAnnotation && (!selectedAnnotation || selectedAnnotation.id !== propertiesModalAnnotation.id)) {
+      setPropertiesModalAnnotation(null);
+      setPropertiesModalAnchorEl(null);
+    }
+  }, [selectedAnnotation, propertiesModalAnnotation]);
+
   const canEditSelected = Boolean(
     canReview && currentUserId && selectedAnnotation?.createdBy === currentUserId
   );
@@ -2846,7 +2997,7 @@ export function ReviewWorkspacePage() {
           syncAnnotationMentions({
             annotationId: saved.id,
             userIds: mentionedUserIds,
-          }).catch(() => {});
+          }).catch(() => { });
 
           mentionedUserIds.forEach((uid) => {
             const targetUser = mentionableUsers.find((u) => u.id === uid);
@@ -3082,63 +3233,11 @@ export function ReviewWorkspacePage() {
   );
 
   const handleColorSelect = useCallback(
-    async (color) => {
-      if (!canReview) return;
-      if (selectedImage?.id && selectedAnnotation) {
-        if (
-          selectedAnnotation.createdBy !== currentUserId ||
-          selectedAnnotation.status === 'resolved' ||
-          selectedAnnotation.color === color
-        ) {
-          return;
-        }
-
-        const imageId = selectedImage.id;
-        const beforeColor = selectedAnnotation.color;
-        const previousTarget = selectedAnnotation;
-
-        setActionError('');
-        dispatchAnnotations({
-          type: 'APPLY_COLOR_OPTIMISTIC',
-          imageId,
-          annotationId: selectedAnnotation.id,
-          color,
-        });
-
-        try {
-          await runQueuedSync(async () => {
-            const updated = await updateAnnotationColor(
-              selectedAnnotation.id,
-              color,
-              previousTarget.creatorName
-            );
-            dispatchAnnotations({
-              type: 'UPSERT_ANNOTATION',
-              imageId,
-              annotation: updated,
-              historyCommand: {
-                kind: 'COLOR',
-                annotationId: selectedAnnotation.id,
-                beforeColor,
-                afterColor: updated.color,
-              },
-            });
-          }, selectedAnnotation.id);
-        } catch (error) {
-          dispatchAnnotations({
-            type: 'UPSERT_ANNOTATION',
-            imageId,
-            annotation: previousTarget,
-          });
-          setActionError(error?.message || 'Unable to update annotation color.');
-        }
-        return;
-      }
-
-      setActiveDrawColor(color);
-      setDraftAnnotation((prev) => (prev ? { ...prev, color } : null));
+    async () => {
+      // Manual color override disabled: colors are auto-assigned by reviewer identity
+      return;
     },
-    [canReview, currentUserId, runQueuedSync, selectedAnnotation, selectedImage?.id]
+    []
   );
 
   const executeHistoryStep = useCallback(
@@ -3300,7 +3399,7 @@ export function ReviewWorkspacePage() {
       } catch (error) {
         setActionError(
           error?.message ||
-            `Unable to ${direction} the last annotation change.`
+          `Unable to ${direction} the last annotation change.`
         );
       }
     },
@@ -3388,7 +3487,7 @@ export function ReviewWorkspacePage() {
             syncAnnotationMentions({
               annotationId: annotation.id,
               userIds: mentionedUserIds,
-            }).catch(() => {});
+            }).catch(() => { });
             dispatchAnnotations({
               type: 'UPSERT_ANNOTATION',
               imageId: updated.imageId,
@@ -3762,7 +3861,7 @@ export function ReviewWorkspacePage() {
               toUserName: nextAssigneeName,
             })
               .then((act) => addActivityItem(act))
-              .catch(() => {});
+              .catch(() => { });
           } else {
             recordActivityEvent({
               batchId: batch.id,
@@ -3781,7 +3880,7 @@ export function ReviewWorkspacePage() {
               metadata: { assignedTo: nextAssigneeId, assigneeName: nextAssigneeName },
             })
               .then((act) => addActivityItem(act))
-              .catch(() => {});
+              .catch(() => { });
           }
         }
       } catch (err) {
@@ -3845,7 +3944,7 @@ export function ReviewWorkspacePage() {
             annotationNumber: saved.annotationNumber,
             details: `Set #${saved.annotationNumber} priority to ${nextPriority}`,
             metadata: { priority: nextPriority },
-          }).then((act) => addActivityItem(act)).catch(() => {});
+          }).then((act) => addActivityItem(act)).catch(() => { });
         }
       } catch (err) {
         setActionError(err?.message || 'Failed to update annotation priority.');
@@ -4198,9 +4297,8 @@ export function ReviewWorkspacePage() {
       }
 
       const skippedCount = skippedLocked + skippedAuth + skippedResolved;
-      const confirmMsg = `Are you sure you want to delete ${authorized.length} selected annotation${authorized.length === 1 ? '' : 's'}?${
-        skippedCount > 0 ? ` (${skippedCount} skipped: locked or insufficient permissions)` : ''
-      }`;
+      const confirmMsg = `Are you sure you want to delete ${authorized.length} selected annotation${authorized.length === 1 ? '' : 's'}?${skippedCount > 0 ? ` (${skippedCount} skipped: locked or insufficient permissions)` : ''
+        }`;
       if (!window.confirm(confirmMsg)) return;
 
       const deletedIds = [];
@@ -4525,6 +4623,7 @@ export function ReviewWorkspacePage() {
         isTemplatesModalOpen ||
         isPreferencesModalOpen ||
         isExportModalOpen ||
+        isPdfModalOpen ||
         isOnboardingModalOpen
       ) return;
 
@@ -4832,6 +4931,8 @@ export function ReviewWorkspacePage() {
           onStopFollowing={() => handleStopFollowing('user click')}
           canReview={canReview}
           images={images}
+          activeCall={activeReviewCall}
+          onOpenReviewCall={handleOpenReviewCall}
         />
         <main className="fc-review-state-main">
           <div className="fc-review-state-card">
@@ -4923,7 +5024,7 @@ export function ReviewWorkspacePage() {
       isLayerManagerOpen={isLayerManagerOpen}
       onOpenLayerManager={handleOpenLayerManager}
       onToggleLayerManager={handleToggleLayerManager}
-      onOpenPropertiesModal={(ann) => setPropertiesModalAnnotation(ann)}
+      onOpenPropertiesModal={handleOpenPropertiesModal}
       onUpdateAnnotationLabels={handleUpdateAnnotationLabels}
       selectedAnnotationIds={selectedAnnotationIds}
       lockedLayerIds={lockedLayerIds}
@@ -4935,6 +5036,7 @@ export function ReviewWorkspacePage() {
       onUpdateAnnotationPriority={handleUpdateAnnotationPriority}
       discussions={discussionsByAnnotation}
       onCreateDiscussionMessage={handleCreateDiscussionMessage}
+      onUpdateDiscussionStatus={handleUpdateDiscussionStatus}
       onDeleteDiscussionMessage={handleDeleteDiscussionMessage}
       checklists={checklists}
       onToggleChecklistItem={handleToggleChecklistItem}
@@ -4950,9 +5052,8 @@ export function ReviewWorkspacePage() {
 
   return (
     <div
-      className={`fc-review-workspace${
-        isFocusMode ? ' fc-review-workspace-focus' : ''
-      }${isPresentationMode ? ' fc-review-workspace-presentation' : ''}`}
+      className={`fc-review-workspace${isFocusMode ? ' fc-review-workspace-focus' : ''
+        }${isPresentationMode ? ' fc-review-workspace-presentation' : ''}`}
     >
       {!isFocusMode && !isPresentationMode ? (
         <ReviewHeader
@@ -4986,8 +5087,9 @@ export function ReviewWorkspacePage() {
           onDeleteLayout={handleDeleteLayout}
           onOpenPreferences={() => setIsPreferencesModalOpen(true)}
           onTogglePresentationMode={handleTogglePresentationMode}
-          onOpenExportModal={() => setIsExportModalOpen(true)}
           onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
+          activeCall={activeReviewCall}
+          onOpenReviewCall={handleOpenReviewCall}
         />
       ) : null}
 
@@ -5056,9 +5158,8 @@ export function ReviewWorkspacePage() {
           {!isFocusMode && !isPresentationMode && !isThumbnailsVisible ? (
             <button
               type="button"
-              className={`fc-panel-restore-pill fc-restore-${
-                panelLayout === 'default' ? 'left' : 'right'
-              }`}
+              className={`fc-panel-restore-pill fc-restore-${panelLayout === 'default' ? 'left' : 'right'
+                }`}
               onClick={() => setIsThumbnailsVisible(true)}
               title="Show image thumbnails (Alt+1)"
               aria-label="Show image thumbnails"
@@ -5085,9 +5186,8 @@ export function ReviewWorkspacePage() {
           {!isFocusMode && !isPresentationMode && !isSidebarVisible ? (
             <button
               type="button"
-              className={`fc-panel-restore-pill fc-restore-${
-                panelLayout === 'default' ? 'right' : 'left'
-              }`}
+              className={`fc-panel-restore-pill fc-restore-${panelLayout === 'default' ? 'right' : 'left'
+                }`}
               onClick={() => setIsSidebarVisible(true)}
               title="Show review sidebar (Alt+2)"
               aria-label="Show review sidebar"
@@ -5211,20 +5311,98 @@ export function ReviewWorkspacePage() {
             canRedo={currentImageAnnotations.history.future.length > 0}
             onUndo={canReview && !isReadOnlyMode ? handleUndo : null}
             onRedo={canReview && !isReadOnlyMode ? handleRedo : null}
+            leftActions={
+              selectedImage ? (
+                <>
+                  {/* Export PDF Review Report */}
+                  <button
+                    type="button"
+                    className="fc-btn fc-btn-secondary fc-btn-sm fc-preview-left-action-btn"
+                    onClick={() => setIsPdfModalOpen(true)}
+                    disabled={!batch || annotationsLoading}
+                    title="Export PDF review report (Configure report options)"
+                    aria-label="Export PDF"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                      <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    <span className="fc-preview-btn-label">PDF</span>
+                  </button>
+
+                  {/* Export Image */}
+                  <button
+                    type="button"
+                    className="fc-btn fc-btn-secondary fc-btn-sm fc-preview-left-action-btn"
+                    onClick={() => setIsExportModalOpen(true)}
+                    disabled={!selectedImage || annotationsLoading}
+                    title="Export full-resolution image with vector annotations"
+                    aria-label="Export Image"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span className="fc-preview-btn-label">Export</span>
+                  </button>
+
+                  {/* Version History */}
+                  <button
+                    type="button"
+                    className="fc-btn fc-btn-secondary fc-btn-sm fc-preview-left-action-btn"
+                    onClick={() => setIsVersionHistoryOpen(true)}
+                    title={`View complete version history and audit trail (Active: v${selectedImage.current_version_number || 1})`}
+                    aria-label="Version History"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span className="fc-preview-btn-label">History</span>
+                    <span className="fc-preview-version-pill">
+                      v{selectedImage.current_version_number || 1}
+                    </span>
+                  </button>
+                </>
+              ) : null
+            }
             headerActions={
               selectedImage ? (
                 <div className="fc-image-completion-control">
-                  <ReviewMoreActionsMenu
-                    onDownloadImageReport={handleDownloadImageReport}
-                    isGeneratingReport={generatingImageReport}
-                    isAnnotationsLoading={annotationsLoading}
-                    onOpenExport={() => setIsExportModalOpen(true)}
-                    isExportDisabled={!selectedImage || annotationsLoading}
-                    onOpenHistory={() => setIsVersionHistoryOpen(true)}
-                    versionNumber={selectedImage.current_version_number || 1}
-                    onRotateCW={handleRotateCW}
-                    onRotateCCW={handleRotateCCW}
-                  />
                   {selectedImage.is_completed ? (
                     <span className="fc-image-completed-pill">Completed</span>
                   ) : isReadOnlyMode ? (
@@ -5243,11 +5421,10 @@ export function ReviewWorkspacePage() {
                   {canReview ? (
                     <button
                       type="button"
-                      className={`fc-btn fc-btn-sm ${
-                        selectedImage.is_completed
-                          ? 'fc-btn-secondary'
-                          : 'fc-btn-success'
-                      }`}
+                      className={`fc-btn fc-btn-sm ${selectedImage.is_completed
+                        ? 'fc-btn-secondary'
+                        : 'fc-btn-success'
+                        }`}
                       onClick={() => handleToggleImageCompletion(selectedImage)}
                       disabled={
                         !currentUserId || updatingCompletionId === selectedImage.id
@@ -5295,9 +5472,10 @@ export function ReviewWorkspacePage() {
                 onActiveLayerChange={setActiveLayerId}
                 layers={layers}
                 onOpenLayerManager={handleOpenLayerManager}
-                onOpenPropertiesModal={() => {
-                  if (selectedAnnotation) setPropertiesModalAnnotation(selectedAnnotation);
+                onOpenPropertiesModal={(ann, anchorEl) => {
+                  handleOpenPropertiesModal(ann || selectedAnnotation, anchorEl);
                 }}
+                isPropertiesOpen={Boolean(propertiesModalAnnotation)}
                 onMoveAnnotationLayer={handleUpdateAnnotationLayer}
                 lockedLayerIds={lockedLayerIds}
                 selectedAnnotationIds={selectedAnnotationIds}
@@ -5319,10 +5497,10 @@ export function ReviewWorkspacePage() {
                     isPresentationMode && !showPresentationAnnotations
                       ? []
                       : currentImageAnnotations.annotations.filter(
-                          (ann) =>
-                            (ann.versionNumber || 1) ===
-                            (selectedImage.current_version_number || 1)
-                        )
+                        (ann) =>
+                          (ann.versionNumber || 1) ===
+                          (selectedImage.current_version_number || 1)
+                      )
                   }
                   currentUserId={currentUserId}
                   draftAnnotation={isPresentationMode ? null : draftAnnotation}
@@ -5457,12 +5635,13 @@ export function ReviewWorkspacePage() {
         <AnnotationPropertiesModal
           isOpen={Boolean(propertiesModalAnnotation)}
           annotation={propertiesModalAnnotation}
+          anchorEl={propertiesModalAnchorEl}
           canEdit={
             !isReadOnlyMode &&
             (propertiesModalAnnotation.createdBy === currentUserId ||
               profile?.role === ROLES.ADMIN)
           }
-          onClose={() => setPropertiesModalAnnotation(null)}
+          onClose={handleClosePropertiesModal}
           onSave={handleUpdateAnnotationCustomProperties}
         />
       ) : null}
@@ -5494,6 +5673,7 @@ export function ReviewWorkspacePage() {
           preferences={reviewerPreferences}
           onSavePreferences={handleSaveReviewerPreferences}
           displayName={profile?.display_name || creatorNameFallback}
+          userId={currentUserId}
           onRelaunchOnboarding={() => setIsOnboardingModalOpen(true)}
         />
       ) : null}
@@ -5557,6 +5737,19 @@ export function ReviewWorkspacePage() {
         />
       ) : null}
 
+      {/* FrameCheck 2.0: PDF Review Report Export Modal */}
+      {isPdfModalOpen && batch ? (
+        <PdfExportModal
+          isOpen={isPdfModalOpen}
+          onClose={() => setIsPdfModalOpen(false)}
+          batch={batch}
+          selectedImage={selectedImage}
+          images={images}
+          currentAnnotations={currentImageAnnotations.annotations}
+          allAnnotations={allBatchAnnotations}
+        />
+      ) : null}
+
       {/* Phase 22D: Role-Aware Onboarding Walkthrough */}
       <OnboardingModal
         isOpen={isOnboardingModalOpen}
@@ -5592,6 +5785,8 @@ export function ReviewWorkspacePage() {
           image={selectedImage}
         />
       ) : null}
+
+      {/* Phase 1: Review Call session rendered at application level via ReviewCallProvider */}
     </div>
   );
 }

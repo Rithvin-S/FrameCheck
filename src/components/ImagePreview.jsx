@@ -32,6 +32,7 @@ export function ImagePreview({
   onNext,
   variant = 'default',
   prepareAnnotationLayer = false,
+  leftActions = null,
   headerActions = null,
   toolbarSlot = null,
   annotationOverlay = null,
@@ -627,6 +628,11 @@ export function ImagePreview({
       {!isFocusMode ? (
         <div className="fc-preview-toolbar">
           <div className="fc-preview-title-group">
+            {leftActions ? (
+              <div className="fc-preview-left-actions" role="group" aria-label="Image actions">
+                {leftActions}
+              </div>
+            ) : null}
             {!isWorkspace ? (
               <>
                 <span className="fc-preview-counter">
@@ -821,40 +827,38 @@ export function ImagePreview({
         </div>
       ) : null}
 
-      <div className="fc-preview-stage">
-        <div ref={stageRef} className="fc-preview-stage-inner">
-          {isFocusMode ? (
-            <div className="fc-focus-exit-corner">
-              <button
-                type="button"
-                className="fc-focus-exit-btn"
-                onClick={onExitFocusMode || onToggleFocusMode}
-                title="Exit Focus Mode (Esc or F)"
-                aria-label="Exit Focus Mode"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+      {/* Workspace stage with Figma-style left toolbar layout */}
+      <div className="fc-preview-workspace-layout">
+        {renderedToolbar}
+        <div className="fc-preview-stage">
+          <div ref={stageRef} className="fc-preview-stage-inner">
+            {isFocusMode ? (
+              <div className="fc-focus-exit-corner">
+                <button
+                  type="button"
+                  className="fc-focus-exit-btn"
+                  onClick={onExitFocusMode || onToggleFocusMode}
+                  title="Exit Focus Mode (Esc or F)"
+                  aria-label="Exit Focus Mode"
                 >
-                  <path d="M6 2v4H2m8-4v4h4M6 14v-4H2m8 4v-4h4" />
-                </svg>
-                <span>Exit Focus Mode</span>
-                <kbd className="fc-shortcut-kbd">Esc</kbd>
-              </button>
-            </div>
-          ) : null}
-
-          {/* Unified floating toolbar container: prevents stage height shifting when open/collapsed */}
-          <div className="fc-ann-toolbar-floating-container">
-            {renderedToolbar}
-          </div>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 2v4H2m8-4v4h4M6 14v-4H2m8 4v-4h4" />
+                  </svg>
+                  <span>Exit Focus Mode</span>
+                  <kbd className="fc-shortcut-kbd">Esc</kbd>
+                </button>
+              </div>
+            ) : null}
           {isLoading ? (
             <div className="fc-preview-state" aria-busy="true">
               <div className="fc-spinner-row">
@@ -1053,6 +1057,7 @@ export function ImagePreview({
             </div>
           ) : null}
         </div>
+      </div>
       </div>
 
       <div className="fc-preview-meta">

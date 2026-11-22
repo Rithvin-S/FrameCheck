@@ -23,7 +23,7 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  background-color: #0b0f19;
+  background-color: var(--fc-bg-canvas);
 }
 
 .fc-review-state-main {
@@ -120,7 +120,7 @@
 .fc-image-inreview-pill {
   background-color: var(--fc-accent-soft);
   border: 1px solid var(--fc-accent-border);
-  color: var(--fc-accent-text, #1d4ed8);
+  color: var(--fc-primary);
 }
 
 .fc-btn-success-outline {
@@ -206,6 +206,7 @@
     opacity: 0;
     transform: translate(-50%, 8px);
   }
+
   to {
     opacity: 1;
     transform: translate(-50%, 0);
@@ -261,6 +262,7 @@
     opacity: 0;
     transform: scale(0.96) translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -294,6 +296,7 @@
     opacity: 0;
     transform: translateY(-6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -329,12 +332,12 @@
 
 /* Phase 22D: Presentation Mode Layout */
 .fc-review-workspace.fc-review-workspace-presentation {
-  background-color: #0b0f19;
+  background-color: var(--fc-bg-canvas);
   user-select: none;
 }
 
 .fc-review-workspace.fc-review-workspace-presentation .fc-workspace-canvas-area {
-  background-color: #0b0f19;
+  background-color: var(--fc-bg-canvas);
 }
 
 .fc-review-workspace.fc-review-workspace-presentation .fc-preview-toolbar,
@@ -343,22 +346,22 @@
 }
 
 .fc-review-workspace.fc-review-workspace-presentation .fc-preview-stage {
-  background-color: #0b0f19 !important;
+  background-color: var(--fc-bg-canvas) !important;
 }
 
 /* Image Versioning: Review Workspace Replacement Banner */
 .fc-pending-replacement-banner {
   margin: 10px 16px 0;
   padding: 10px 14px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(217, 119, 6, 0.08));
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: linear-gradient(135deg, rgba(211, 145, 128, 0.16), rgba(211, 145, 128, 0.08));
+  border: 1px solid rgba(211, 145, 128, 0.4);
   border-radius: var(--fc-radius-md, 8px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+  box-shadow: 0 2px 8px rgba(12, 4, 32, 0.4);
   animation: fc-fade-in 180ms ease;
   z-index: 5;
 }
@@ -391,11 +394,11 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #d97706;
+  color: var(--fc-highlight);
 }
 
 [data-theme='dark'] .fc-pending-replacement-heading {
-  color: #fbbf24;
+  color: var(--fc-highlight);
 }
 
 .fc-pending-replacement-tag {
@@ -403,13 +406,15 @@
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background-color: rgba(245, 158, 11, 0.2);
-  color: #b45309;
+  background-color: var(--fc-badge-bg);
+  color: var(--fc-text-primary);
+  border: 1px solid var(--fc-badge-border);
 }
 
 [data-theme='dark'] .fc-pending-replacement-tag {
-  color: #fde68a;
-  background-color: rgba(245, 158, 11, 0.3);
+  color: var(--fc-text-primary);
+  background-color: var(--fc-badge-bg);
+  border-color: var(--fc-badge-border);
 }
 
 .fc-pending-replacement-desc {
@@ -434,16 +439,14 @@
 }
 
 .fc-btn-pending-pulse {
-  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-  color: #ffffff !important;
-  border-color: #d97706 !important;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(217, 119, 6, 0.25);
+  background: var(--fc-highlight) !important;
+  color: var(--fc-text-inverse) !important;
+  border-color: var(--fc-highlight) !important;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .fc-btn-pending-pulse:hover:not(:disabled) {
-  background: linear-gradient(135deg, #d97706, #b45309) !important;
+  background: var(--fc-accent-hover) !important;
+  border-color: var(--fc-accent-hover) !important;
 }
-
-
-

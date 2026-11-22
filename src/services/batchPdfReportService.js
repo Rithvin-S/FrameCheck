@@ -157,16 +157,27 @@ export async function downloadBatchReviewReport({
   images = [],
   annotations = [],
   onProgress,
+  options = {},
 }) {
   if (!batch?.id) {
     throw new Error('Batch details are required to generate a batch report.');
   }
 
+  const {
+    includeAnnotations = true,
+    includeAnnotationList = true,
+    includeResolved = true,
+  } = options;
+
   const generatedAt = new Date();
   const generatedLabel = formatReportTimestamp(generatedAt);
 
+  const effectiveAnnotations = includeResolved
+    ? annotations
+    : annotations.filter((ann) => ann && ann.status !== 'resolved');
+
   const annotationsByImage = new Map();
-  for (const ann of annotations) {
+  for (const ann of effectiveAnnotations) {
     if (!ann?.imageId) continue;
     if (!annotationsByImage.has(ann.imageId)) {
       annotationsByImage.set(ann.imageId, []);
@@ -265,13 +276,15 @@ export async function downloadBatchReviewReport({
       startY: sectionY,
       headerMeta,
       throwOnError: false,
-      annotations: imageAnnotations,
+      annotations: includeAnnotations ? imageAnnotations : [],
     });
     if (imageResult.warning) {
       warnings.push(imageResult.warning);
     }
 
-    drawAnnotationList(doc, imageAnnotations, imageResult.nextY, headerMeta);
+    if (includeAnnotationList) {
+      drawAnnotationList(doc, imageAnnotations, imageResult.nextY, headerMeta);
+    }
 
     onProgress?.({
       current: i + 1,

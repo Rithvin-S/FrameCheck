@@ -1,0 +1,107 @@
+/* ==========================================================================
+   FrameCheck 2.0 — Export PDF Modal Dialog
+   Modern dark-theme centered dialog for PDF review reports
+   ========================================================================== */
+
+/* Progress Card for Multi-Image Generation */
+.fc-pdf-progress-card {
+  background-color: rgba(123, 70, 100, 0.2);
+  border: 1px solid rgba(159, 100, 150, 0.35);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: fc-export-fade-in 0.15s ease-out;
+}
+
+.fc-pdf-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-text-primary);
+}
+
+.fc-pdf-progress-count {
+  font-family: var(--fc-font-mono, monospace);
+  font-size: 11.5px;
+  color: var(--fc-highlight);
+}
+
+.fc-pdf-progress-bar-track {
+  width: 100%;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fc-pdf-progress-bar-fill {
+  height: 100%;
+  background-color: var(--fc-highlight);
+  border-radius: 999px;
+  transition: width 0.2s ease-in-out;
+}
+
+.fc-pdf-progress-sub {
+  font-size: 11px;
+  color: var(--fc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* PDF Content Options List */
+.fc-pdf-options-list {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fc-pdf-options-list .fc-export-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.fc-pdf-options-list input[type='checkbox'] {
+  margin-top: 2px;
+  accent-color: var(--fc-primary);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.fc-pdf-option-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fc-text-primary, #f8fafc);
+  line-height: 1.3;
+}
+
+.fc-pdf-option-desc {
+  display: block;
+  font-size: 11px;
+  color: var(--fc-text-muted, #94a3b8);
+  line-height: 1.35;
+  margin-top: 1px;
+}
+
+.fc-pdf-title-icon {
+  color: var(--fc-color-accent-secondary);
+}
+
+/* Disabled Option State */
+.fc-export-card.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}

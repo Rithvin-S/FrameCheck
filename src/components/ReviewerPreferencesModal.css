@@ -116,8 +116,8 @@
 }
 
 .fc-preferences-tab.fc-preferences-tab-active {
-  color: var(--fc-accent, #2563eb);
-  border-bottom-color: var(--fc-accent, #2563eb);
+  color: var(--fc-primary);
+  border-bottom-color: var(--fc-primary);
   font-weight: 600;
 }
 
@@ -247,7 +247,7 @@
 }
 
 .fc-select-input:focus {
-  border-color: var(--fc-accent, #3b82f6);
+  border-color: var(--fc-border-focus);
   outline: none;
 }
 
@@ -284,13 +284,13 @@
 }
 
 .fc-radio-card.fc-radio-card-selected {
-  background-color: var(--fc-accent-soft, #eff6ff);
-  border-color: var(--fc-accent-border, #bfdbfe);
+  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18));
+  border-color: var(--fc-accent-border, rgba(159, 100, 150, 0.4));
 }
 
 .fc-radio-card input[type='radio'] {
   margin-top: 3px;
-  accent-color: var(--fc-accent, #2563eb);
+  accent-color: var(--fc-primary);
 }
 
 .fc-radio-card-content {
@@ -329,7 +329,7 @@
 
 .fc-checkbox-item input[type='checkbox'] {
   margin-top: 3px;
-  accent-color: var(--fc-accent, #2563eb);
+  accent-color: var(--fc-primary);
 }
 
 .fc-checkbox-item-label {

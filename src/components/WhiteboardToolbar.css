@@ -1,3 +1,7 @@
+/* ==========================================================================
+   FrameCheck — Collaborative Flowchart Whiteboard Toolbar & Property Inspector
+   ========================================================================== */
+
 .fc-whiteboard-toolbar-container {
   position: absolute;
   bottom: 24px;
@@ -5,18 +9,156 @@
   transform: translateX(-50%);
   z-index: 30;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
+/* Contextual Property Inspector (Appears above the main toolbar dock) */
+.fc-wb-property-inspector {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background-color: var(--fc-bg-surface, #ffffff);
+  border: 1px solid var(--fc-border-strong, #cbd5e1);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+  animation: fc-prop-slide-up 0.16s ease-out;
+  user-select: none;
+}
+
+@keyframes fc-prop-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fc-prop-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fc-prop-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fc-text-muted, #64748b);
+  margin-right: 2px;
+}
+
+.fc-prop-swatches {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fc-wb-color-swatch-sm {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.fc-wb-color-swatch-sm:hover {
+  transform: scale(1.25);
+}
+
+.fc-wb-color-swatch-sm.active {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--fc-primary, #7B4664);
+}
+
+.fc-prop-btn-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px dashed var(--fc-border-strong, #94a3b8);
+  background: transparent;
+  color: var(--fc-text-muted, #64748b);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.fc-prop-btn-swatch.active-transparent {
+  border-color: var(--fc-primary, #7B4664);
+  color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.15));
+}
+
+.fc-prop-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--fc-text-secondary, #475569);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.fc-prop-btn:hover {
+  background-color: var(--fc-bg-subtle, #f1f5f9);
+  color: var(--fc-text-primary, #0f172a);
+}
+
+.fc-prop-btn.active {
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.18));
+  color: var(--fc-primary, #7B4664);
+  border-color: var(--fc-primary-border, rgba(159, 100, 150, 0.4));
+}
+
+.fc-prop-select {
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--fc-border, #cbd5e1);
+  background-color: var(--fc-bg-surface, #ffffff);
+  color: var(--fc-text-primary, #0f172a);
+  cursor: pointer;
+}
+
+.fc-wb-divider-sm {
+  width: 1px;
+  height: 16px;
+  background-color: var(--fc-border, #e2e8f0);
+  margin: 0 2px;
+}
+
+/* Main Tool Dock */
 .fc-whiteboard-toolbar {
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   background-color: var(--fc-bg-surface, #ffffff);
   border: 1px solid var(--fc-border-strong, #cbd5e1);
   border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   user-select: none;
 }
 
@@ -38,6 +180,7 @@
   color: var(--fc-text-secondary, #475569);
   cursor: pointer;
   transition: all 0.15s ease;
+  position: relative;
 }
 
 .fc-wb-tool-btn:hover {
@@ -46,10 +189,21 @@
 }
 
 .fc-wb-tool-btn.active {
-  background-color: var(--fc-primary-soft, #eff6ff);
-  color: var(--fc-primary, #2563eb);
-  border-color: var(--fc-primary-border, #bfdbfe);
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.15);
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.18));
+  color: var(--fc-primary, #7B4664);
+  border-color: var(--fc-primary-border, rgba(159, 100, 150, 0.4));
+  box-shadow: 0 1px 3px rgba(123, 70, 100, 0.2);
+}
+
+.fc-wb-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fc-wb-dropdown-caret {
+  font-size: 8px;
+  margin-left: 2px;
+  opacity: 0.75;
 }
 
 .fc-wb-tool-delete {
@@ -91,7 +245,7 @@
 
 .fc-wb-color-swatch.active {
   transform: scale(1.25);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--fc-primary, #2563eb);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--fc-primary, #7B4664);
 }
 
 .fc-wb-readonly-badge {
@@ -101,3 +255,69 @@
   padding: 4px 10px;
 }
 
+/* Popover / Dropdown Menus for Shapes & Connectors */
+.fc-toolbar-popover-anchor {
+  position: relative;
+}
+
+.fc-wb-tools-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 230px;
+  background-color: var(--fc-bg-surface, #ffffff);
+  border: 1px solid var(--fc-border-strong, #cbd5e1);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+  animation: fc-menu-pop 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fc-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.fc-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: var(--fc-text-primary, #0f172a);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+}
+
+.fc-dropdown-item:hover {
+  background-color: var(--fc-bg-subtle, #f1f5f9);
+  color: var(--fc-primary, #7B4664);
+}
+
+.fc-dropdown-item.active {
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.15));
+  color: var(--fc-primary, #7B4664);
+  font-weight: 600;
+}
+
+.fc-dropdown-item svg {
+  flex-shrink: 0;
+  color: currentColor;
+}

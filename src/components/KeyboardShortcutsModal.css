@@ -55,7 +55,7 @@
 }
 
 .fc-shortcuts-header-title svg {
-  color: var(--fc-primary, #3b82f6);
+  color: var(--fc-primary);
 }
 
 .fc-shortcuts-close-btn {
@@ -76,11 +76,11 @@
 
 .fc-shortcuts-toolbar {
   padding: 12px 18px;
-  border-bottom: 1px solid var(--fc-border-subtle, #e2e8f0);
+  border-bottom: 1px solid var(--fc-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: #ffffff;
+  background-color: var(--fc-bg-surface);
 }
 
 .fc-shortcuts-search {
@@ -92,17 +92,17 @@
 .fc-shortcuts-search-input {
   width: 100%;
   padding: 7px 30px 7px 11px;
-  border: 1px solid var(--fc-border, #cbd5e1);
+  border: 1px solid var(--fc-border);
   border-radius: 6px;
   font-size: 0.85rem;
-  color: var(--fc-text-primary, #0f172a);
-  background-color: var(--fc-bg-input, #ffffff);
+  color: var(--fc-text-primary);
+  background-color: var(--fc-bg-input);
 }
 
 .fc-shortcuts-search-input:focus {
   outline: none;
-  border-color: var(--fc-primary, #3b82f6);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  border-color: var(--fc-border-focus);
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
 }
 
 .fc-shortcuts-search-clear {
@@ -141,9 +141,9 @@
 }
 
 .fc-shortcuts-tab.is-active {
-  background-color: var(--fc-primary-subtle, #eff6ff);
-  color: var(--fc-primary, #2563eb);
-  border-color: var(--fc-primary-border, #bfdbfe);
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  border-color: var(--fc-primary);
   font-weight: 600;
 }
 
@@ -241,11 +241,11 @@
 .fc-shortcuts-table th {
   position: sticky;
   top: 0;
-  background-color: #f8fafc;
+  background-color: var(--fc-bg-subtle);
   padding: 8px 14px;
   font-weight: 600;
-  color: var(--fc-text-secondary, #64748b);
-  border-bottom: 1px solid var(--fc-border, #cbd5e1);
+  color: var(--fc-text-secondary);
+  border-bottom: 1px solid var(--fc-border);
   font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -254,17 +254,17 @@
 
 .fc-shortcuts-table td {
   padding: 9px 14px;
-  border-bottom: 1px solid var(--fc-border-subtle, #f1f5f9);
-  color: var(--fc-text-primary, #1e293b);
+  border-bottom: 1px solid var(--fc-border);
+  color: var(--fc-text-primary);
   vertical-align: middle;
 }
 
 .fc-shortcuts-table tr:hover {
-  background-color: #f8fafc;
+  background-color: var(--fc-bg-hover);
 }
 
 .fc-shortcuts-table tr.is-editing {
-  background-color: #fefce8;
+  background-color: var(--fc-primary-soft);
 }
 
 .fc-shortcuts-table tr.is-customized .fc-shortcuts-cell-label {
@@ -276,16 +276,16 @@
   align-items: center;
   gap: 6px;
   font-weight: 500;
-  color: var(--fc-text-primary, #0f172a);
+  color: var(--fc-text-primary);
 }
 
 .fc-shortcuts-modified-dot {
-  color: var(--fc-primary, #2563eb);
+  color: var(--fc-highlight);
   font-size: 0.65rem;
 }
 
 .fc-shortcuts-cell-desc {
-  color: var(--fc-text-secondary, #64748b);
+  color: var(--fc-text-secondary);
   font-size: 0.8rem;
   max-width: 260px;
 }
@@ -300,8 +300,9 @@
   border-radius: 4px;
   font-size: 0.72rem;
   text-transform: capitalize;
-  background-color: #f1f5f9;
-  color: #475569;
+  background-color: var(--fc-badge-bg);
+  color: var(--fc-badge-text);
+  border: 1px solid var(--fc-badge-border);
 }
 
 .fc-shortcuts-cell-key {
@@ -316,12 +317,12 @@
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.3;
-  color: #1e293b;
-  background-color: #f8fafc;
-  border: 1px solid #cbd5e1;
+  color: var(--fc-text-primary);
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
   border-bottom-width: 2px;
   border-radius: 4px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .fc-shortcuts-empty {

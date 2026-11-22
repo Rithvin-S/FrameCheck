@@ -338,7 +338,7 @@
   height: 68px;
   border-radius: var(--fc-radius-sm);
   overflow: hidden;
-  background-color: #0b0f19;
+  background-color: var(--fc-bg-canvas);
   flex-shrink: 0;
   cursor: pointer;
   border: 1px solid var(--fc-border);
@@ -682,8 +682,8 @@
 }
 
 .fc-ref-panel-compare-btn:hover {
-  background-color: #dbeafe;
-  color: #1d4ed8;
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
 }
 
 .fc-ref-compare-icon-btn:hover {

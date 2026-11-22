@@ -166,8 +166,9 @@ export function WorkspaceLayoutMenu({
         aria-label="Workspace Layout and Panel Visibility"
       >
         <svg
-          width="14"
-          height="14"
+          className="fc-layout-icon"
+          width="10"
+          height="10"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -197,8 +198,8 @@ export function WorkspaceLayoutMenu({
 
         <svg
           className={`fc-layout-chevron${isOpen ? ' fc-chevron-up' : ''}`}
-          width="12"
-          height="12"
+          width="8"
+          height="8"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

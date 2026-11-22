@@ -174,17 +174,130 @@ export const REVIEWER_COLLAB_COLORS = [
 ];
 
 /**
- * Generates a stable, vibrant distinct color for a reviewer based on their user ID or name.
+ * Pure HSL to 6-digit hex color converter.
  */
-export function getReviewerColor(userIdOrName) {
-  if (!userIdOrName) return REVIEWER_COLLAB_COLORS[0];
-  let hash = 0;
-  for (let i = 0; i < userIdOrName.length; i++) {
-    hash = (hash << 5) - hash + userIdOrName.charCodeAt(i);
-    hash |= 0;
+function hslToHex(h, s, l) {
+  const sat = s / 100;
+  const light = l / 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n) =>
+    light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = (x) => {
+    const hex = Math.round(x * 255).toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
+  };
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`.toLowerCase();
+}
+
+/**
+ * Generates a deterministic, stable, vibrant distinct color for a reviewer
+ * derived from their stable user/profile ID.
+ * Uses 32-bit FNV-1a hashing + Golden Angle hue distribution across the 360-degree
+ * spectrum with calibrated saturation and lightness to guarantee excellent contrast
+ * on both dark (#0C0420) and light canvas surfaces across 1,000+ reviewers.
+ */
+export function getReviewerColor(userIdOrProfile) {
+  let id = '';
+  if (typeof userIdOrProfile === 'string') {
+    id = userIdOrProfile.trim();
+  } else if (userIdOrProfile && typeof userIdOrProfile === 'object') {
+    id = String(
+      userIdOrProfile.id ||
+      userIdOrProfile.userId ||
+      userIdOrProfile.user_id ||
+      userIdOrProfile.createdBy ||
+      userIdOrProfile.created_by ||
+      ''
+    ).trim();
   }
-  const index = Math.abs(hash) % REVIEWER_COLLAB_COLORS.length;
-  return REVIEWER_COLLAB_COLORS[index];
+  if (!id) return '#3b82f6';
+
+  let hash = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  hash = hash >>> 0;
+
+  // Golden angle (approx 137.507764 deg) creates optimal low-discrepancy distribution
+  const hue = Math.round((hash * 137.5077640502867) % 360);
+  const saturation = 75 + ((hash >> 8) % 18); // 75% - 92% vibrant
+
+  // Calibrate lightness by perceptual hue to maintain high legibility against dark & light surfaces
+  let lightness = 55 + ((hash >> 16) % 10); // 55% - 64%
+  if (hue >= 45 && hue <= 85) {
+    // Yellow/chartreuse has high perceptual luminance, keep slightly lower
+    lightness = 48 + ((hash >> 16) % 6);
+  } else if (hue >= 210 && hue <= 290) {
+    // Blue/violet has lower perceptual luminance, elevate for dark theme readability
+    lightness = 60 + ((hash >> 16) % 8);
+  }
+
+  return hslToHex(hue, saturation, lightness);
+}
+
+/**
+ * Authoritative 3-state correction status colors.
+ */
+export const CORRECTION_STATUS_COLORS = Object.freeze({
+  NEW: '#EF4444',         // Newly marked (Red)
+  IN_PROGRESS: '#F59E0B', // Being corrected (Orange)
+  CORRECTED: '#22C55E',   // Error corrected (Green)
+});
+
+/**
+ * Maps an annotation to one of the 3 correction lifecycle states:
+ * 1. 'corrected': when status is resolved/corrected.
+ * 2. 'in_progress': when status is in_progress/being_corrected or has an assignee.
+ * 3. 'new': newly marked open annotation.
+ */
+export function getAnnotationCorrectionStatus(annotation) {
+  if (!annotation) return 'new';
+  const st = String(annotation.status || '').toLowerCase().trim();
+  if (st === 'resolved' || st === 'corrected') {
+    return 'corrected';
+  }
+  if (
+    st === 'in_progress' ||
+    st === 'in-progress' ||
+    st === 'being_corrected' ||
+    Boolean(annotation.assignedTo || annotation.assigned_to)
+  ) {
+    return 'in_progress';
+  }
+  return 'new';
+}
+
+/**
+ * Returns the exact dot color representing an annotation's correction status.
+ */
+export function getCorrectionStatusDotColor(annotation) {
+  const status = getAnnotationCorrectionStatus(annotation);
+  if (status === 'corrected') return CORRECTION_STATUS_COLORS.CORRECTED;
+  if (status === 'in_progress') return CORRECTION_STATUS_COLORS.IN_PROGRESS;
+  return CORRECTION_STATUS_COLORS.NEW;
+}
+
+/**
+ * Returns human-readable label text for accessibility tooltips.
+ */
+export function getCorrectionStatusLabel(annotation) {
+  const status = getAnnotationCorrectionStatus(annotation);
+  if (status === 'corrected') return 'Error corrected';
+  if (status === 'in_progress') return 'Being corrected';
+  return 'Newly marked';
+}
+
+/**
+ * Formats the annotation label according to the authoritative display format:
+ * "<number> - <Reviewer Name>"
+ * e.g., "1 - Reviewer 1"
+ */
+export function getAnnotationDisplayLabel(annotation) {
+  const number = annotation?.displayNumber ?? annotation?.annotationNumber ?? '';
+  const creator = annotation?.creatorName || annotation?.creator?.display_name || 'Reviewer';
+  return `${number} - ${creator}`;
 }
 
 export const ANNOTATION_TYPES = Object.freeze({

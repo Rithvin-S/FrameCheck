@@ -4,26 +4,35 @@
   align-items: center;
 }
 
-.fc-layout-menu-trigger {
+.fc-layout-menu-trigger,
+button.fc-layout-menu-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 4px;
+  font-size: 11px;
   font-weight: 500;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: var(--fc-radius-md, 6px);
+  height: 20px;
+  min-height: 20px;
+  padding: 0 6px;
+  border-radius: var(--fc-radius-sm, 4px);
   cursor: pointer;
   white-space: nowrap;
+  line-height: 1;
 }
 
 .fc-layout-menu-trigger.fc-layout-menu-active {
   background-color: var(--fc-bg-subtle, #f1f5f9);
-  border-color: var(--fc-accent, #3b82f6);
+  border-color: var(--fc-primary);
+}
+
+.fc-layout-icon {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
 }
 
 .fc-layout-trigger-label {
-  max-width: 150px;
+  max-width: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -32,8 +41,8 @@
 .fc-layout-hidden-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  font-size: 10px;
+  padding: 1px 4px;
+  font-size: 9px;
   font-weight: 600;
   border-radius: 999px;
   background-color: var(--fc-warning-soft, #fef3c7);
@@ -42,8 +51,11 @@
 }
 
 .fc-layout-chevron {
+  width: 8px;
+  height: 8px;
   transition: transform 0.15s ease;
-  margin-left: 2px;
+  margin-left: 1px;
+  flex-shrink: 0;
 }
 
 .fc-layout-chevron.fc-chevron-up {
@@ -68,9 +80,14 @@
 }
 
 [data-theme='dark'] .fc-layout-popover {
-  background-color: var(--fc-bg-surface, #1e293b);
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: var(--fc-bg-elevated);
+  border-color: var(--fc-border);
   box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .fc-layout-popover-header {
+  background-color: var(--fc-bg-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @keyframes fc-layout-popover-in {
@@ -165,7 +182,7 @@
 
 .fc-layout-checkbox-label input[type='checkbox'] {
   cursor: pointer;
-  accent-color: var(--fc-accent, #3b82f6);
+  accent-color: var(--fc-primary);
 }
 
 .fc-layout-checkbox-text {
@@ -262,7 +279,7 @@
 .fc-layout-preset-check {
   font-size: 13px;
   font-weight: 700;
-  color: var(--fc-accent, #2563eb);
+  color: var(--fc-primary);
   margin-left: 8px;
 }
 
@@ -360,8 +377,8 @@
 }
 
 .fc-layout-save-input:focus {
-  border-color: var(--fc-accent, #3b82f6);
-  box-shadow: 0 0 0 1px var(--fc-accent, #3b82f6);
+  border-color: var(--fc-border-focus);
+  box-shadow: 0 0 0 1px var(--fc-border-focus);
 }
 
 .fc-layout-save-error {

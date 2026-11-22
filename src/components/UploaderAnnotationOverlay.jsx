@@ -17,18 +17,23 @@ import {
   pointsToPolygonSvgString,
   calculateCalloutConnector,
   getPencilBadgeCoordinates,
+  getReviewerColor,
+  getAnnotationDisplayLabel,
+  getCorrectionStatusDotColor,
+  getCorrectionStatusLabel,
 } from '../services/annotationState.js';
 import './UploaderAnnotationOverlay.css';
 
 function getBadgeDimensions(labelText) {
-  const halfBadgeW =
-    labelText.length >= 4
-      ? Math.max(18, labelText.length * 4 + 4)
-      : labelText.length >= 3
-        ? 14
-        : 11;
-  const halfBadgeH = 11;
-  return { halfBadgeW, halfBadgeH, width: halfBadgeW * 2, height: halfBadgeH * 2 };
+  const charWidth = 6.5;
+  const paddingX = 12;
+  const dotSpace = 16;
+  const textWidth = Math.max(16, (labelText || '').length * charWidth);
+  const badgeW = Math.max(34, Math.round(textWidth + paddingX * 2 + dotSpace));
+  const badgeH = 22;
+  const halfBadgeW = Math.round(badgeW / 2);
+  const halfBadgeH = Math.round(badgeH / 2);
+  return { halfBadgeW, halfBadgeH, width: badgeW, height: badgeH };
 }
 
 function getCircleBadgeCoordinates({ cxPx, cyPx, rPx, width, height, labelText }) {
@@ -64,8 +69,26 @@ function getRectBadgeCoordinates({ xPx, yPx, width, height, labelText }) {
   };
 }
 
-function renderUploaderBadge({ x, y, width, height, color, labelText, isSelected, onClick }) {
+function renderUploaderBadge({
+  x,
+  y,
+  width,
+  height,
+  color,
+  labelText,
+  statusDotColor = '#EF4444',
+  statusLabel = 'Newly marked',
+  isSelected,
+  onClick,
+}) {
   if (!labelText) return null;
+  const textW = Math.round((labelText || '').length * 6.5);
+  const gap = 6;
+  const dotRadius = 3.5;
+  const totalInnerW = textW + gap + dotRadius * 2;
+  const startX = x - Math.round(totalInnerW / 2);
+  const dotX = startX + textW + gap + dotRadius;
+
   return (
     <g
       className={`fc-uiv-ann-badge-group${isSelected ? ' fc-uiv-ann-badge-selected-group' : ''}`}
@@ -73,7 +96,7 @@ function renderUploaderBadge({ x, y, width, height, color, labelText, isSelected
       onPointerDown={(e) => e.stopPropagation()}
       role="button"
       tabIndex={0}
-      aria-label={`Annotation #${labelText}`}
+      aria-label={`Annotation ${labelText}`}
     >
       <rect
         x={x - width / 2}
@@ -88,9 +111,9 @@ function renderUploaderBadge({ x, y, width, height, color, labelText, isSelected
         vectorEffect="non-scaling-stroke"
       />
       <text
-        x={x}
+        x={startX}
         y={y}
-        textAnchor="middle"
+        textAnchor="start"
         dominantBaseline="central"
         fill="#ffffff"
         fontSize="10.5"
@@ -98,8 +121,20 @@ function renderUploaderBadge({ x, y, width, height, color, labelText, isSelected
         fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         pointerEvents="none"
       >
-        #{labelText}
+        {labelText}
       </text>
+      {/* Correction Status Dot */}
+      <circle
+        cx={dotX}
+        cy={y}
+        r={dotRadius}
+        fill={statusDotColor}
+        stroke="#ffffff"
+        strokeWidth={1.25}
+        vectorEffect="non-scaling-stroke"
+      >
+        <title>{statusLabel}</title>
+      </circle>
     </g>
   );
 }
@@ -115,13 +150,11 @@ function UploaderAnnotationItem({
     ? String(annotation.geometry.tool).trim().toLowerCase()
     : null;
   const annType = tool || String(annotation.type || 'circle').trim().toLowerCase();
-  const labelText = String(
-    annotation.displayNumber ??
-    annotation.annotationNumber ??
-    annotation.annotation_number ??
-    ''
-  );
-  const strokeColor = annotation.style?.strokeColor || annotation.color || '#ef4444';
+  const creatorColor = getReviewerColor(annotation.createdBy || annotation.created_by) || annotation.color || '#3b82f6';
+  const labelText = getAnnotationDisplayLabel(annotation);
+  const statusDotColor = getCorrectionStatusDotColor(annotation);
+  const statusLabel = getCorrectionStatusLabel(annotation);
+  const strokeColor = creatorColor;
   const strokeWidth = annotation.style?.strokeWidth || 2.5;
   const strokeOpacity = annotation.style?.strokeOpacity ?? 1.0;
   const strokeDasharray =
@@ -130,7 +163,7 @@ function UploaderAnnotationItem({
       : annotation.style?.lineStyle === 'dotted'
         ? '2 4'
         : undefined;
-  const fillColor = annotation.style?.fillColor || strokeColor;
+  const fillColor = creatorColor;
   const fillOpacity = annotation.style?.fillEnabled
     ? (annotation.style?.fillOpacity ?? 0.2)
     : 0;

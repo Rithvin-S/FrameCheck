@@ -393,7 +393,7 @@ a:hover {
 .fc-badge-accent {
   background-color: var(--fc-accent-soft);
   border: 1px solid var(--fc-accent-border);
-  color: var(--fc-accent-text, #1d4ed8);
+  color: var(--fc-accent-text, var(--fc-primary));
 }
 
 .fc-badge-success {
@@ -436,7 +436,7 @@ a:hover {
 .fc-role-reviewer {
   background-color: var(--fc-accent-soft);
   border-color: var(--fc-accent-border);
-  color: var(--fc-accent-text, #1d4ed8);
+  color: var(--fc-accent-text, var(--fc-primary));
 }
 
 .fc-role-admin {

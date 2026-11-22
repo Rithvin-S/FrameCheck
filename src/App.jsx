@@ -4,7 +4,9 @@ import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { PublicOnlyRoute } from './components/PublicOnlyRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
+import { ReviewCallProvider } from './context/ReviewCallContext.jsx';
 import { AdminUsersPage } from './pages/AdminUsersPage.jsx';
+import { AdminThemesPage } from './pages/AdminThemesPage.jsx';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
 import { BatchDetailPage } from './pages/BatchDetailPage.jsx';
 import { CreateBatchPage } from './pages/CreateBatchPage.jsx';
@@ -100,10 +102,22 @@ function AppShell() {
           }
         />
         <Route
+          path="/admin"
+          element={<Navigate to="/admin/themes" replace />}
+        />
+        <Route
           path="/admin/users"
           element={
             <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
               <AdminUsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/themes"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <AdminThemesPage />
             </ProtectedRoute>
           }
         />
@@ -121,7 +135,9 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <ThemeProvider>
-          <AppShell />
+          <ReviewCallProvider>
+            <AppShell />
+          </ReviewCallProvider>
         </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>

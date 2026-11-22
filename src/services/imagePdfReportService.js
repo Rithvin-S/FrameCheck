@@ -18,6 +18,7 @@ export async function downloadImageReviewReport({
   batch,
   image,
   annotations = [],
+  options = {},
 }) {
   if (!batch?.id) {
     throw new Error('Batch details are required to generate an image report.');
@@ -26,13 +27,25 @@ export async function downloadImageReviewReport({
     throw new Error('Select an image before downloading an image report.');
   }
 
+  const {
+    includeAnnotations = true,
+    includeAnnotationList = true,
+    includeResolved = true,
+  } = options;
+
   const generatedAt = new Date();
   const generatedLabel = formatReportTimestamp(generatedAt);
 
-  const imageAnnotations = annotations
+  let imageAnnotations = annotations
     .filter((ann) => ann && ann.imageId === image.id)
     .slice()
     .sort((a, b) => Number(a.annotationNumber) - Number(b.annotationNumber));
+
+  if (!includeResolved) {
+    imageAnnotations = imageAnnotations.filter((ann) => ann.status !== 'resolved');
+  }
+
+  const annotationsForImageDraw = includeAnnotations ? imageAnnotations : [];
 
   const openCount = imageAnnotations.filter(
     (ann) => ann.status !== 'resolved'
@@ -79,11 +92,13 @@ export async function downloadImageReviewReport({
     startY: y,
     headerMeta,
     throwOnError: true,
-    annotations: imageAnnotations,
+    annotations: annotationsForImageDraw,
   });
   y = imageResult.nextY;
 
-  drawAnnotationList(doc, imageAnnotations, y, headerMeta);
+  if (includeAnnotationList) {
+    drawAnnotationList(doc, imageAnnotations, y, headerMeta);
+  }
   stampPageNumbersAndFooters(doc, generatedLabel);
 
   const filename = sanitizePdfFilename(

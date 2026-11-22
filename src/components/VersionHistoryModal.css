@@ -151,16 +151,16 @@
 }
 
 .fc-vhm-item-selected {
-  border-color: var(--fc-accent, #6366f1) !important;
-  background-color: var(--fc-accent-soft, #eef2ff) !important;
-  box-shadow: 0 0 0 2px var(--fc-accent-soft, #eef2ff);
+  border-color: var(--fc-primary) !important;
+  background-color: var(--fc-primary-soft) !important;
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
 }
 
 .fc-vhm-item-thumb {
   width: 54px;
   height: 54px;
   border-radius: 6px;
-  background-color: #0b1120;
+  background-color: var(--fc-bg-canvas);
   border: 1px solid var(--fc-border, #e2e8f0);
   overflow: hidden;
   flex-shrink: 0;

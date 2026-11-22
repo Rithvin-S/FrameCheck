@@ -254,9 +254,9 @@
 }
 
 .fc-uiv-icon-btn-active {
-  background-color: var(--fc-accent-soft, #eff6ff);
-  border-color: var(--fc-accent-border, #bfdbfe);
-  color: var(--fc-accent, #2563eb);
+  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18));
+  border-color: var(--fc-accent-border, rgba(159, 100, 150, 0.4));
+  color: var(--fc-accent, #7B4664);
 }
 
 /* --------------------------------------------------------------------------
@@ -286,8 +286,8 @@
   overflow: hidden;
   z-index: 10;
   transition: width 180ms cubic-bezier(0.4, 0, 0.2, 1),
-              min-width 180ms cubic-bezier(0.4, 0, 0.2, 1),
-              max-width 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    min-width 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 180ms cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
 
@@ -400,14 +400,14 @@
 }
 
 .fc-uiv-thumb-card:focus-visible {
-  border-color: var(--fc-accent, #2563eb);
-  box-shadow: 0 0 0 2px var(--fc-accent-subtle, rgba(37, 99, 235, 0.15));
+  border-color: var(--fc-accent, #9F6496);
+  box-shadow: 0 0 0 2px rgba(159, 100, 150, 0.25);
 }
 
 .fc-uiv-thumb-selected {
-  border-color: var(--fc-accent, #2563eb) !important;
-  background-color: var(--fc-accent-soft, #eff6ff) !important;
-  box-shadow: 0 0 0 1px var(--fc-accent, #2563eb);
+  border-color: var(--fc-accent, #7B4664) !important;
+  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18)) !important;
+  box-shadow: 0 0 0 1px var(--fc-accent, #7B4664);
 }
 
 .fc-uiv-thumb-media {
@@ -432,19 +432,22 @@
 .fc-uiv-thumb-skeleton {
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--fc-bg-subtle, #f1f5f9) 25%,
-    var(--fc-bg-hover, #e2e8f0) 50%,
-    var(--fc-bg-subtle, #f1f5f9) 75%
-  );
+  background: linear-gradient(90deg,
+      var(--fc-bg-subtle, #f1f5f9) 25%,
+      var(--fc-bg-hover, #e2e8f0) 50%,
+      var(--fc-bg-subtle, #f1f5f9) 75%);
   background-size: 200% 100%;
   animation: fc-uiv-shimmer 1.4s infinite;
 }
 
 @keyframes fc-uiv-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .fc-uiv-thumb-error {
@@ -563,13 +566,15 @@
   width: 32px;
   height: 32px;
   border: 3px solid var(--fc-border, #cbd5e1);
-  border-top-color: var(--fc-accent, #2563eb);
+  border-top-color: var(--fc-accent, #D39180);
   border-radius: 50%;
   animation: fc-uiv-spin 0.8s linear infinite;
 }
 
 @keyframes fc-uiv-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .fc-uiv-error-card {
@@ -613,14 +618,14 @@
 }
 
 .fc-uiv-btn-replace {
-  background-color: var(--fc-accent, #6366f1);
+  background-color: var(--fc-accent, #7B4664);
   color: #ffffff;
   border: 1px solid transparent;
 }
 
 .fc-uiv-btn-replace:hover {
-  background-color: #4f46e5;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+  background-color: var(--fc-primary-hover, #9F6496);
+  box-shadow: 0 2px 8px rgba(123, 70, 100, 0.3);
 }
 
 .fc-uiv-btn-versions {
@@ -659,6 +664,7 @@
     transform: translate(-50%, -10px);
     opacity: 0;
   }
+
   to {
     transform: translate(-50%, 0);
     opacity: 1;
@@ -696,7 +702,7 @@
 }
 
 .fc-uiv-banner-btn:hover {
-  background-color: #ffffff;
+  background-color: var(--fc-bg-hover, rgba(255, 255, 255, 0.15));
 }
 
 /* Thumbnail Version & Pending Badges */
@@ -745,13 +751,13 @@
 }
 
 .fc-uiv-btn-references-active {
-  background-color: var(--fc-accent-soft, #eff6ff) !important;
-  color: var(--fc-accent, #2563eb) !important;
-  border-color: var(--fc-accent, #2563eb) !important;
+  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18)) !important;
+  color: var(--fc-accent, #7B4664) !important;
+  border-color: var(--fc-accent, #7B4664) !important;
 }
 
 .fc-uiv-badge-count-ref {
-  background-color: var(--fc-accent, #2563eb) !important;
+  background-color: var(--fc-accent, #7B4664) !important;
   color: #ffffff !important;
   border-color: transparent !important;
   font-size: 10px;
@@ -777,6 +783,7 @@
     opacity: 0;
     transform: translateX(12px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -816,13 +823,16 @@
     width: 220px;
     min-width: 220px;
   }
+
   .fc-uiv-references-sidebar {
     width: 280px;
     min-width: 280px;
   }
+
   .fc-uiv-filename-pill {
     display: none;
   }
+
   .fc-uiv-batch-title {
     max-width: 140px;
   }

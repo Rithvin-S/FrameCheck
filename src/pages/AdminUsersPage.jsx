@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   ROLE_OPTIONS,
@@ -9,6 +10,7 @@ import {
 } from '../services/profileService.js';
 import './DashboardPage.css';
 import './AdminUsersPage.css';
+import './AdminThemesPage.css';
 
 function formatDate(isoString) {
   if (!isoString) return '—';
@@ -146,6 +148,40 @@ export function AdminUsersPage() {
           {loading ? 'Refreshing…' : 'Refresh List'}
         </button>
       </div>
+
+      <nav className="fc-admin-nav-tabs" aria-label="Admin sections">
+        <NavLink
+          to="/admin/users"
+          className={({ isActive }) =>
+            `fc-admin-tab${isActive ? ' fc-admin-tab-active' : ''}`
+          }
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>User &amp; Role Management</span>
+        </NavLink>
+        <NavLink
+          to="/admin/themes"
+          className={({ isActive }) =>
+            `fc-admin-tab${isActive ? ' fc-admin-tab-active' : ''}`
+          }
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z" />
+            <circle cx="12" cy="7" r="1" />
+            <circle cx="16" cy="11" r="1" />
+            <circle cx="8" cy="11" r="1" />
+            <circle cx="10" cy="16" r="1" />
+            <circle cx="14" cy="16" r="1" />
+          </svg>
+          <span>Appearance &amp; Theme Management</span>
+        </NavLink>
+      </nav>
 
       <section className="fc-summary-bar" aria-label="User role summary">
         <div className="fc-summary-card">

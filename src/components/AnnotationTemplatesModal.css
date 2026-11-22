@@ -55,7 +55,7 @@
 }
 
 .fc-templates-header-title svg {
-  color: var(--fc-primary, #3b82f6);
+  color: var(--fc-primary);
 }
 
 .fc-templates-close-btn {
@@ -79,8 +79,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 18px;
-  border-bottom: 1px solid var(--fc-border-subtle, #e2e8f0);
-  background-color: #ffffff;
+  border-bottom: 1px solid var(--fc-border);
+  background-color: var(--fc-bg-surface);
 }
 
 .fc-templates-tabs {
@@ -95,20 +95,20 @@
   font-size: 0.82rem;
   font-weight: 500;
   border-radius: 6px;
-  color: var(--fc-text-secondary, #64748b);
+  color: var(--fc-text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .fc-templates-tab-btn:hover {
-  background-color: var(--fc-bg-hover, #f1f5f9);
-  color: var(--fc-text-primary, #0f172a);
+  background-color: var(--fc-bg-hover);
+  color: var(--fc-text-primary);
 }
 
 .fc-templates-tab-btn.is-active {
-  background-color: var(--fc-primary-subtle, #eff6ff);
-  color: var(--fc-primary, #2563eb);
-  border-color: var(--fc-primary-border, #bfdbfe);
+  background-color: var(--fc-primary);
+  color: #ffffff;
+  border-color: var(--fc-accent);
   font-weight: 600;
 }
 
@@ -119,15 +119,15 @@
 }
 
 .fc-templates-notice-success {
-  background-color: #ecfdf5;
-  color: #065f46;
-  border-bottom: 1px solid #a7f3d0;
+  background-color: var(--fc-success-soft);
+  color: var(--fc-success-text);
+  border-bottom: 1px solid var(--fc-success-border);
 }
 
 .fc-templates-notice-error {
-  background-color: #fef2f2;
-  color: #991b1b;
-  border-bottom: 1px solid #fecaca;
+  background-color: var(--fc-danger-soft);
+  color: var(--fc-danger-text);
+  border-bottom: 1px solid var(--fc-danger-border);
 }
 
 /* Browser Layout: 2 Panes */
@@ -141,24 +141,25 @@
 
 .fc-templates-list-pane {
   width: 250px;
-  border-right: 1px solid var(--fc-border-subtle, #e2e8f0);
+  border-right: 1px solid var(--fc-border);
   display: flex;
   flex-direction: column;
-  background-color: #f8fafc;
+  background-color: var(--fc-bg-canvas);
 }
 
 .fc-templates-search-box {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--fc-border-subtle, #e2e8f0);
+  border-bottom: 1px solid var(--fc-border);
 }
 
 .fc-templates-search-input {
   width: 100%;
   padding: 6px 10px;
   font-size: 0.8rem;
-  border: 1px solid var(--fc-border, #cbd5e1);
+  border: 1px solid var(--fc-border);
   border-radius: 6px;
-  background-color: #ffffff;
+  background-color: var(--fc-bg-input);
+  color: var(--fc-text-primary);
 }
 
 .fc-templates-items-scroll {
@@ -173,23 +174,23 @@
 
 .fc-template-card {
   padding: 10px 12px;
-  border: 1px solid var(--fc-border, #e2e8f0);
+  border: 1px solid var(--fc-border);
   border-radius: 6px;
-  background-color: #ffffff;
+  background-color: var(--fc-bg-subtle);
   cursor: pointer;
   transition: all 0.15s ease;
   outline: none;
 }
 
 .fc-template-card:hover {
-  border-color: #cbd5e1;
-  background-color: #f8fafc;
+  border-color: var(--fc-accent);
+  background-color: var(--fc-bg-hover);
 }
 
 .fc-template-card.is-selected {
-  border-color: var(--fc-primary, #3b82f6);
-  background-color: var(--fc-primary-subtle, #eff6ff);
-  box-shadow: 0 0 0 1px var(--fc-primary, #3b82f6);
+  border-color: var(--fc-primary);
+  background-color: var(--fc-primary-soft);
+  box-shadow: 0 0 0 1px var(--fc-primary);
 }
 
 .fc-template-card-header {
@@ -270,7 +271,8 @@
   flex: 1;
   padding: 18px 24px;
   overflow-y: auto;
-  background-color: #ffffff;
+  background-color: var(--fc-bg-surface);
+  color: var(--fc-text-primary);
   display: flex;
   flex-direction: column;
 }
@@ -298,12 +300,12 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--fc-text-primary);
 }
 
 .fc-template-detail-desc {
   font-size: 0.83rem;
-  color: #64748b;
+  color: var(--fc-text-secondary);
   margin: 6px 0 0 24px;
   line-height: 1.4;
 }
@@ -311,8 +313,8 @@
 /* Visual preview container */
 .fc-template-visual-preview {
   height: 90px;
-  background-color: #f8fafc;
-  border: 1px dashed #cbd5e1;
+  background-color: var(--fc-bg-canvas);
+  border: 1px dashed var(--fc-border);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -335,7 +337,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #475569;
+  color: var(--fc-text-secondary);
 }
 
 .fc-template-preview-stamp {
@@ -355,10 +357,10 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px 16px;
-  background-color: #f8fafc;
+  background-color: var(--fc-bg-canvas);
   padding: 10px 14px;
   border-radius: 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--fc-border);
 }
 
 .fc-template-prop-item {
@@ -369,12 +371,12 @@
 }
 
 .fc-template-prop-label {
-  color: #64748b;
+  color: var(--fc-text-secondary);
 }
 
 .fc-template-prop-value {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--fc-text-primary);
   text-transform: capitalize;
 }
 
@@ -387,7 +389,7 @@
 .fc-template-section-label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--fc-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -465,26 +467,26 @@
 .fc-templates-form-group label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--fc-text-secondary);
 }
 
 .fc-templates-input,
 .fc-templates-select,
 .fc-templates-textarea {
   padding: 7px 10px;
-  border: 1px solid var(--fc-border, #cbd5e1);
+  border: 1px solid var(--fc-border);
   border-radius: 6px;
   font-size: 0.83rem;
-  color: var(--fc-text-primary, #0f172a);
-  background-color: #ffffff;
+  color: var(--fc-text-primary);
+  background-color: var(--fc-bg-input);
 }
 
 .fc-templates-input:focus,
 .fc-templates-select:focus,
 .fc-templates-textarea:focus {
   outline: none;
-  border-color: var(--fc-primary, #3b82f6);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  border-color: var(--fc-border-focus);
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
 }
 
 .fc-templates-color-picker {
@@ -508,7 +510,7 @@
 }
 
 .fc-templates-color-btn.is-active {
-  box-shadow: 0 0 0 2px var(--fc-primary, #3b82f6);
+  box-shadow: 0 0 0 2px var(--fc-primary);
 }
 
 .fc-templates-form-footer {

@@ -29,6 +29,8 @@ import {
   uploadBatchImages,
 } from '../services/imageUploadService.js';
 import { ROLES, canUserReview } from '../services/profileService.js';
+import { fetchBatchCallsWithRecordings } from '../services/meetingMinutesService.js';
+import { MeetingMinutesModal } from '../components/MeetingMinutesModal.jsx';
 import './DashboardPage.css';
 import './BatchDetailPage.css';
 
@@ -83,6 +85,10 @@ export function BatchDetailPage() {
   const [showProgressBreakdown, setShowProgressBreakdown] = useState(false);
   const [copiedBatchId, setCopiedBatchId] = useState(false);
 
+  const [batchCalls, setBatchCalls] = useState([]);
+  const [selectedCallForMom, setSelectedCallForMom] = useState(null);
+  const [isMomModalOpen, setIsMomModalOpen] = useState(false);
+
   const progressCardRef = useRef(null);
   const breakdownPopoverRef = useRef(null);
 
@@ -98,10 +104,11 @@ export function BatchDetailPage() {
         setImages([]);
         setAnnotations([]);
         setActivities([]);
+        setBatchCalls([]);
         return;
       }
 
-      const [imageRows, annotationRows, activityFeed] = await Promise.all([
+      const [imageRows, annotationRows, activityFeed, callRows] = await Promise.all([
         listBatchImages(batchId),
         listBatchAnnotations(batchId).catch((err) => {
           console.warn('Failed to load batch annotations:', err);
@@ -111,12 +118,17 @@ export function BatchDetailPage() {
           console.warn('Failed to load batch activity feed:', err);
           return [];
         }),
+        fetchBatchCallsWithRecordings(batchId).catch((err) => {
+          console.warn('Failed to load batch review calls:', err);
+          return [];
+        }),
       ]);
 
       setBatch(batchRow);
       setImages(imageRows);
       setAnnotations(annotationRows || []);
       setActivities(activityFeed || []);
+      setBatchCalls(callRows || []);
 
       setSelectedImageId((prevId) => {
         if (prevId && imageRows.some((img) => img.id === prevId)) {
@@ -654,6 +666,25 @@ export function BatchDetailPage() {
               </span>
             </button>
 
+            <button
+              type="button"
+              className="fc-btn fc-btn-secondary"
+              onClick={() => {
+                const callToOpen = batchCalls[0] || null;
+                setSelectedCallForMom(callToOpen);
+                setIsMomModalOpen(true);
+              }}
+              title="View or generate AI Meeting Minutes (M.O.M.)"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>Meeting Minutes</span>
+            </button>
+
             {canAddImages ? (
               <button
                 type="button"
@@ -1079,6 +1110,71 @@ export function BatchDetailPage() {
                 </div>
               </div>
             ) : null}
+
+            {batchCalls.length > 0 && (
+              <div className="fc-pane-card fc-calls-pane" style={{ gridColumn: '1 / -1', marginTop: 12 }}>
+                <div className="fc-pane-header">
+                  <h3 className="fc-pane-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M23 7l-7 5 7 5V7z" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    <span>Review Calls & Meeting Minutes ({batchCalls.length})</span>
+                  </h3>
+                </div>
+                <div className="fc-pane-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {batchCalls.map((call) => (
+                    <div
+                      key={call.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '12px 16px',
+                        backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                        borderRadius: 8,
+                        border: '1px solid var(--fc-border, #334155)',
+                        gap: 12,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span style={{ fontWeight: 600, fontSize: 13.5, color: '#f8fafc' }}>
+                          {call.roomName || `Review Call (${formatDateTime(call.createdAt)})`}
+                        </span>
+                        <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                          Host: <strong>{call.hostName}</strong> • {formatDateTime(call.createdAt)} •{' '}
+                          {call.recordings?.length > 0
+                            ? call.recordings[0].durationSeconds
+                              ? `${Math.floor(call.recordings[0].durationSeconds / 60)}m ${call.recordings[0].durationSeconds % 60}s audio recording`
+                              : 'Audio recording available'
+                            : 'Live call recorded'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        {call.minutes?.status && (
+                          <span className={`fc-mom-status-badge is-${call.minutes.status}`}>
+                            {call.minutes.status === 'approved' && '✓ '}
+                            {call.minutes.status}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          className="fc-btn fc-btn-secondary"
+                          style={{ padding: '6px 14px', fontSize: 12.5 }}
+                          onClick={() => {
+                            setSelectedCallForMom(call);
+                            setIsMomModalOpen(true);
+                          }}
+                        >
+                          {call.minutes ? 'View Meeting Minutes' : 'Generate AI Minutes'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Floating Review Progress Breakdown Popover */}
@@ -1195,6 +1291,31 @@ export function BatchDetailPage() {
             : null}
         </>
       )}
+
+      {isMomModalOpen && (() => {
+        const activeCallForMom = selectedCallForMom || batchCalls[0] || null;
+        const activeRecordingForMom =
+          activeCallForMom?.recordings?.find((r) => ['uploaded', 'ready', 'processing'].includes(r.status)) ||
+          activeCallForMom?.recordings?.[0] ||
+          null;
+
+        return (
+          <MeetingMinutesModal
+            isOpen={isMomModalOpen}
+            onClose={() => {
+              setIsMomModalOpen(false);
+              loadBatchData();
+            }}
+            batchId={batch?.id}
+            batchName={batch?.name}
+            reviewCallId={activeCallForMom?.id}
+            recordingId={activeRecordingForMom?.id}
+            user={user}
+            profile={profile}
+            initialCall={activeCallForMom}
+          />
+        );
+      })()}
     </main>
   );
 }

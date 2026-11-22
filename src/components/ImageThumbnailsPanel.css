@@ -418,7 +418,7 @@
   border-radius: 3px;
   background-color: var(--fc-accent-soft);
   border: 1px solid var(--fc-accent-border);
-  color: var(--fc-accent-text, #1d4ed8);
+  color: var(--fc-accent-text, var(--fc-primary));
   margin-left: 2px;
   text-transform: uppercase;
   letter-spacing: 0.04em;

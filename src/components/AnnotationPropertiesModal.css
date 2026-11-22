@@ -1,18 +1,23 @@
-.fc-props-modal {
+/* ==========================================================================
+   FrameCheck 2.0 — Structured Properties Popover UI
+   Compact Floating Window visually anchored to Tool Settings.
+   ========================================================================== */
+
+.fc-props-popover {
+  position: fixed;
   background-color: var(--fc-bg-surface);
-  border-radius: var(--fc-radius-md);
+  border-radius: var(--fc-radius-lg, 10px);
   border: 1px solid var(--fc-border);
-  box-shadow: var(--fc-shadow-lg);
-  width: 90vw;
-  max-width: 640px;
-  max-height: 85vh;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: fc-props-scale-in 180ms ease-out;
+  z-index: 1050;
+  box-sizing: border-box;
+  animation: fc-props-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes fc-props-scale-in {
+@keyframes fc-props-popover-in {
   from {
     transform: scale(0.96);
     opacity: 0;
@@ -23,72 +28,128 @@
   }
 }
 
-.fc-props-modal-header {
-  padding: 16px 20px;
+.fc-props-popover-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: inherit;
+  min-height: 0;
+}
+
+/* Compact Popover Header */
+.fc-props-popover-header {
+  padding: 10px 14px;
   border-bottom: 1px solid var(--fc-border);
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  background-color: var(--fc-bg-app);
+  align-items: center;
+  gap: 10px;
+  background-color: var(--fc-bg-subtle);
+  flex-shrink: 0;
+}
+
+.fc-props-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fc-props-header-icon {
+  font-size: 14px;
+  line-height: 1;
 }
 
 .fc-props-title {
-  margin: 0 0 4px 0;
-  font-size: 16px;
+  margin: 0;
+  font-size: 13px;
   font-weight: 700;
   color: var(--fc-text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fc-props-subtitle {
-  margin: 0;
-  font-size: 12px;
-  color: var(--fc-text-secondary);
+  display: block;
+  font-size: 11px;
+  color: var(--fc-text-muted);
+  line-height: 1.2;
 }
 
+.fc-props-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--fc-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: var(--fc-radius-sm, 4px);
+  transition: color 120ms ease, background-color 120ms ease;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc-props-close-btn:hover:not(:disabled) {
+  color: var(--fc-text-primary);
+  background-color: var(--fc-bg-hover);
+}
+
+/* Form Container */
 .fc-props-form {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .fc-props-list-container {
-  padding: 16px 20px;
+  padding: 12px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
+  scrollbar-width: thin;
 }
 
+/* Empty State */
 .fc-props-empty-state {
   text-align: center;
-  padding: 32px 16px;
+  padding: 24px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
 }
 
 .fc-props-empty-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
+  font-size: 26px;
+  margin-bottom: 4px;
 }
 
 .fc-props-empty-state h4 {
-  margin: 0 0 4px 0;
-  font-size: 15px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--fc-text-primary);
 }
 
 .fc-props-empty-state p {
-  margin: 0 0 16px 0;
-  font-size: 13px;
+  margin: 0 0 12px 0;
+  font-size: 12px;
   color: var(--fc-text-secondary);
-  max-width: 360px;
+  max-width: 280px;
+  line-height: 1.4;
 }
 
+/* Properties Table */
 .fc-props-table-wrapper {
   border: 1px solid var(--fc-border);
-  border-radius: var(--fc-radius-sm);
+  border-radius: var(--fc-radius-sm, 6px);
   overflow: hidden;
   background-color: var(--fc-bg-surface);
 }
@@ -96,20 +157,23 @@
 .fc-props-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .fc-props-table th {
   background-color: var(--fc-bg-subtle);
-  padding: 8px 10px;
+  padding: 6px 8px;
   font-weight: 600;
   color: var(--fc-text-secondary);
   text-align: left;
   border-bottom: 1px solid var(--fc-border);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .fc-props-table td {
-  padding: 8px 10px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--fc-border);
   vertical-align: middle;
 }
@@ -120,63 +184,76 @@
 
 .fc-props-input {
   width: 100%;
-  padding: 5px 8px;
-  font-size: 12.5px;
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fc-border);
+  background-color: var(--fc-bg-input);
+  color: var(--fc-text-primary);
+  box-sizing: border-box;
 }
 
 .fc-props-select {
   width: 100%;
-  padding: 5px 8px;
-  font-size: 12.5px;
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fc-border);
+  background-color: var(--fc-bg-input);
+  color: var(--fc-text-primary);
+  box-sizing: border-box;
 }
 
 .fc-props-del-btn {
   background: transparent;
   border: none;
   color: var(--fc-text-muted);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 3px 5px;
   border-radius: 4px;
-  transition: color 140ms ease, background-color 140ms ease;
+  transition: color 120ms ease, background-color 120ms ease;
+  line-height: 1;
 }
 
 .fc-props-del-btn:hover {
   color: #ef4444;
-  background-color: #fee2e2;
+  background-color: rgba(239, 68, 68, 0.14);
 }
 
 .fc-props-bool-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: 5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  color: var(--fc-text-primary);
 }
 
 .fc-props-select-editor {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .fc-props-options-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
 }
 
 .fc-props-opt-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background-color: var(--fc-bg-subtle);
   border: 1px solid var(--fc-border);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  color: var(--fc-text-primary);
 }
 
 .fc-props-opt-chip button {
@@ -184,7 +261,7 @@
   border: none;
   cursor: pointer;
   color: var(--fc-text-muted);
-  font-size: 12px;
+  font-size: 11px;
   padding: 0;
   line-height: 1;
 }
@@ -194,47 +271,59 @@
 }
 
 .fc-props-add-opt-input {
-  width: 72px;
+  width: 64px;
   padding: 2px 4px;
-  font-size: 11px;
+  font-size: 10.5px;
+  border-radius: 3px;
 }
 
 .fc-props-add-row {
-  padding: 0 20px 12px 20px;
+  padding: 0 14px 10px 14px;
+  flex-shrink: 0;
 }
 
 .fc-props-error {
-  margin: 0 20px 12px 20px;
-  padding: 8px 12px;
+  margin: 0 14px 10px 14px;
+  padding: 6px 10px;
   border-radius: 4px;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  font-size: 12.5px;
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  font-size: 11.5px;
+  flex-shrink: 0;
 }
 
-.fc-props-modal-footer {
-  padding: 12px 20px;
+/* Compact Popover Footer */
+.fc-props-popover-footer {
+  padding: 8px 14px;
   border-top: 1px solid var(--fc-border);
-  background-color: var(--fc-bg-app);
+  background-color: var(--fc-bg-subtle);
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .fc-props-val-static {
   font-weight: 500;
   color: var(--fc-text-primary);
+  font-size: 12px;
 }
 
 .fc-props-type-badge {
   display: inline-block;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 1.5px 5px;
+  border-radius: 3px;
   background-color: var(--fc-bg-subtle);
   border: 1px solid var(--fc-border);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fc-text-secondary);
   text-transform: uppercase;
 }
 
+/* Active style for Structured Properties trigger button */
+.fc-structured-props-btn.is-active {
+  border-color: var(--fc-primary) !important;
+  background-color: var(--fc-primary-soft) !important;
+  color: var(--fc-primary) !important;
+}

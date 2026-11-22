@@ -4,9 +4,12 @@ import {
   TOOLBAR_DENSITY_OPTIONS,
   TOOLBAR_POSITION_OPTIONS,
   ZOOM_PREFERENCE_OPTIONS,
-  THEME_PREFERENCE_OPTIONS,
 } from '../services/reviewerPreferencesService.js';
-import { ANNOTATION_COLORS, ANNOTATION_PRIORITIES } from '../services/annotationState.js';
+import {
+  ANNOTATION_COLORS,
+  ANNOTATION_PRIORITIES,
+  getReviewerColor,
+} from '../services/annotationState.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import './ReviewerPreferencesModal.css';
 
@@ -34,13 +37,16 @@ export function ReviewerPreferencesModal({
   preferences = DEFAULT_REVIEWER_PREFERENCES,
   onSavePreferences,
   displayName = 'Reviewer',
+  userId = null,
   onRelaunchOnboarding = null,
 }) {
-  const { setTheme } = useTheme();
+  const { activeGlobalTheme, activeColors, appearanceMode, resolvedMode, setAppearanceMode } = useTheme();
   const [draftPrefs, setDraftPrefs] = useState({ ...DEFAULT_REVIEWER_PREFERENCES });
   const [customHex, setCustomHex] = useState('');
   const [hexError, setHexError] = useState('');
   const [activeTab, setActiveTab] = useState('annotations');
+
+  const assignedColor = getReviewerColor(userId || draftPrefs?.userId || 'reviewer');
 
   // Synchronize when opened with current preferences
   useEffect(() => {
@@ -168,48 +174,31 @@ export function ReviewerPreferencesModal({
           {/* TAB 1: Annotation Defaults */}
           {activeTab === 'annotations' && (
             <div className="fc-preferences-section">
-              {/* Default Color */}
+              {/* Assigned Reviewer Color */}
               <div className="fc-preference-field">
                 <label className="fc-field-label">
-                  Default Annotation Color
-                  <span className="fc-field-hint">Initial color used when creating new annotations</span>
+                  Assigned Reviewer Color
+                  <span className="fc-field-hint">Automatically assigned based on your reviewer identity</span>
                 </label>
-                <div className="fc-color-picker-row">
-                  <div className="fc-swatch-list">
-                    {ANNOTATION_COLORS.map((c) => {
-                      const isSelected = draftPrefs.defaultColor?.toLowerCase() === c.value.toLowerCase();
-                      return (
-                        <button
-                          key={c.value}
-                          type="button"
-                          className={`fc-pref-swatch${isSelected ? ' fc-pref-swatch-selected' : ''}`}
-                          style={{ backgroundColor: c.value }}
-                          onClick={() => handleColorPick(c.value)}
-                          title={`${c.name} (${c.value})`}
-                          aria-label={`${c.name} ${c.value}`}
-                        >
-                          {isSelected ? <span className="fc-swatch-check">✓</span> : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="fc-custom-hex-wrap">
-                    <input
-                      type="text"
-                      className={`fc-hex-input${hexError ? ' fc-hex-error' : ''}`}
-                      placeholder="#dc2626"
-                      maxLength={7}
-                      value={customHex}
-                      onChange={handleHexChange}
-                    />
-                    <span
-                      className="fc-hex-preview"
-                      style={{ backgroundColor: draftPrefs.defaultColor }}
-                      aria-hidden="true"
-                    />
-                  </div>
+                <div className="fc-color-picker-row" style={{ alignItems: 'center', gap: '10px' }}>
+                  <span
+                    className="fc-hex-preview"
+                    style={{
+                      backgroundColor: assignedColor,
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '6px',
+                      border: '1.5px solid #ffffff',
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ fontFamily: 'var(--fc-font-mono, monospace)', fontSize: '13px', fontWeight: 600, color: 'var(--fc-text-primary)' }}>
+                    {assignedColor.toUpperCase()}
+                  </span>
+                  <span style={{ fontSize: '11.5px', color: 'var(--fc-text-muted)' }}>
+                    (Auto-assigned)
+                  </span>
                 </div>
-                {hexError ? <div className="fc-field-error">{hexError}</div> : null}
               </div>
 
               {/* Default Tool */}
@@ -409,40 +398,153 @@ export function ReviewerPreferencesModal({
             </div>
           )}
 
-          {/* TAB 4: Theme & Appearance (Phase 22D) */}
+          {/* TAB 4: Theme & Appearance (Dual-Palette System) */}
           {activeTab === 'appearance' && (
             <div className="fc-preferences-section">
-              {/* Color Theme */}
+              {/* Personal Appearance Mode Selection */}
               <div className="fc-preference-field">
                 <label className="fc-field-label">
-                  Display Appearance Theme
-                  <span className="fc-field-hint">Select your preferred color scheme across all FrameCheck pages</span>
+                  Personal Appearance Preference
+                  <span className="fc-field-hint">Choose between Dark Mode, Light Mode, or automatically mirror your operating system</span>
                 </label>
-                <div className="fc-radio-cards">
-                  {THEME_PREFERENCE_OPTIONS.map((opt) => {
-                    const isSelected = (draftPrefs.theme || 'system') === opt.id;
-                    return (
-                      <label
-                        key={opt.id}
-                        className={`fc-radio-card${isSelected ? ' fc-radio-card-selected' : ''}`}
+                <div className="fc-radio-cards" style={{ marginTop: '8px' }}>
+                  <label className={`fc-radio-card${appearanceMode === 'system' ? ' fc-radio-card-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="appearanceMode"
+                      value="system"
+                      checked={appearanceMode === 'system'}
+                      onChange={() => setAppearanceMode('system')}
+                    />
+                    <div className="fc-radio-card-content">
+                      <span className="fc-radio-card-title">💻 System Default</span>
+                      <span className="fc-radio-card-desc">
+                        Automatically match your OS / browser setting (currently {resolvedMode.toUpperCase()})
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className={`fc-radio-card${appearanceMode === 'dark' ? ' fc-radio-card-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="appearanceMode"
+                      value="dark"
+                      checked={appearanceMode === 'dark'}
+                      onChange={() => setAppearanceMode('dark')}
+                    />
+                    <div className="fc-radio-card-content">
+                      <span className="fc-radio-card-title">🌙 Dark Mode</span>
+                      <span className="fc-radio-card-desc">
+                        Renders the dark palette with deep surfaces, high contrast, and reduced eye strain
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className={`fc-radio-card${appearanceMode === 'light' ? ' fc-radio-card-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="appearanceMode"
+                      value="light"
+                      checked={appearanceMode === 'light'}
+                      onChange={() => setAppearanceMode('light')}
+                    />
+                    <div className="fc-radio-card-content">
+                      <span className="fc-radio-card-title">☀️ Light Mode</span>
+                      <span className="fc-radio-card-desc">
+                        Renders the light palette with crisp white surfaces and dark readable typography
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              {/* Central Global Application Theme (Admin Managed) */}
+              <div className="fc-preference-field" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--fc-border-subtle)' }}>
+                <label className="fc-field-label">
+                  Active Application Theme
+                  <span className="fc-field-hint">Managed centrally by Administrator — includes both Dark and Light palettes</span>
+                </label>
+                <div
+                  className="fc-theme-global-badge-card"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '14px 16px',
+                    borderRadius: 'var(--fc-radius-md, 8px)',
+                    backgroundColor: 'var(--fc-bg-subtle)',
+                    border: '1px solid var(--fc-border)',
+                    marginTop: '8px',
+                    gap: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <strong style={{ fontSize: '14px', color: 'var(--fc-text-primary)' }}>
+                        {activeGlobalTheme?.name || 'FrameCheck Modern (Default)'}
+                      </strong>
+                      <span
+                        style={{
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: '999px',
+                          backgroundColor: 'var(--fc-primary-soft)',
+                          color: 'var(--fc-primary)',
+                          border: '1px solid var(--fc-primary-border)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.04em',
+                        }}
                       >
-                        <input
-                          type="radio"
-                          name="theme"
-                          value={opt.id}
-                          checked={isSelected}
-                          onChange={() => {
-                            setDraftPrefs((prev) => ({ ...prev, theme: opt.id }));
-                            setTheme(opt.id);
-                          }}
-                        />
-                        <div className="fc-radio-card-content">
-                          <span className="fc-radio-card-title">{opt.label}</span>
-                          <span className="fc-radio-card-desc">{opt.description}</span>
-                        </div>
-                      </label>
-                    );
-                  })}
+                        Active Global Theme
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '11.5px', color: 'var(--fc-text-muted)' }}>
+                      Admin-Managed Theme
+                    </span>
+                  </div>
+
+                  {/* Dual Palettes Swatches Preview */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '8px', borderTop: '1px solid var(--fc-border-subtle)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--fc-text-secondary)' }}>🌙 Dark Palette</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        {Object.entries(activeGlobalTheme?.colors?.dark || activeColors || {}).slice(0, 6).map(([role, hex]) => (
+                          <span
+                            key={role}
+                            style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '4px',
+                              backgroundColor: hex,
+                              border: '1px solid rgba(255, 255, 255, 0.25)',
+                              display: 'inline-block',
+                            }}
+                            title={`Dark ${role}: ${hex}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--fc-text-secondary)' }}>☀️ Light Palette</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        {Object.entries(activeGlobalTheme?.colors?.light || activeColors || {}).slice(0, 6).map(([role, hex]) => (
+                          <span
+                            key={role}
+                            style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '4px',
+                              backgroundColor: hex,
+                              border: '1px solid rgba(0, 0, 0, 0.15)',
+                              display: 'inline-block',
+                            }}
+                            title={`Light ${role}: ${hex}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 

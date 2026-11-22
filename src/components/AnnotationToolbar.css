@@ -1,1512 +1,626 @@
 /* ==========================================================================
-   FrameCheck 2.0 — Annotation Toolbar (Phase 2C Redesign)
-   Refined light-mode creative workspace palette inspired by Figma and Linear.
+   FrameCheck 2.0 — Figma-Style Left Toolbar & Fixed Settings Panel
    ========================================================================== */
 
-.fc-ann-toolbar {
-  padding: 4px 12px;
-  min-height: 42px;
-  border-bottom: 1px solid var(--fc-border);
-  background-color: var(--fc-bg-surface);
+/* Main Left Toolbar Container */
+.fc-figma-toolbar-container {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  flex-wrap: nowrap;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
   flex-shrink: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  box-sizing: border-box;
+  z-index: 20;
+  position: relative;
   user-select: none;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  background-color: var(--fc-bg-surface);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
 }
 
-.fc-ann-toolbar:hover {
-  scrollbar-color: var(--fc-border-strong) transparent;
+/* Floating Restore Pill when toolbar is collapsed */
+.fc-figma-collapsed-wrapper {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 35;
+  pointer-events: auto;
 }
 
-.fc-ann-toolbar::-webkit-scrollbar {
-  height: 4px;
+.fc-figma-expand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-text-primary);
+  cursor: pointer;
+  transition: all 140ms ease;
+  user-select: none;
 }
 
-.fc-ann-toolbar::-webkit-scrollbar-track {
-  background: transparent;
+.fc-figma-expand-pill:hover {
+  background-color: var(--fc-primary);
+  border-color: var(--fc-accent-hover);
+  transform: translateX(2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
-.fc-ann-toolbar::-webkit-scrollbar-thumb {
-  background-color: transparent;
-  border-radius: 4px;
-  transition: background-color 140ms ease;
-}
-
-.fc-ann-toolbar:hover::-webkit-scrollbar-thumb {
-  background-color: var(--fc-border-strong);
+.fc-figma-expand-pill:active {
+  transform: translateX(0);
 }
 
 /* ==========================================================================
-   Multi-Row Toolbar Architecture (Stitch Reference Unified Floating Island)
+   1. LEFT VERTICAL TOOL RAIL (Width: 48px)
    ========================================================================== */
 
-.fc-ann-toolbar.fc-ann-toolbar-multirow {
+.fc-figma-tool-rail {
+  width: 48px;
+  min-width: 48px;
+  max-width: 48px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: fit-content;
-  max-width: calc(100% - 32px);
-  margin: 10px auto 6px auto;
-  border-radius: 12px;
-  border: 1px solid var(--fc-border);
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.3), 0 4px 12px -2px rgba(0, 0, 0, 0.16);
-  background-color: var(--fc-bg-surface);
-  padding: 6px 12px;
-  gap: 3px;
-  min-height: auto;
-  position: relative;
-  z-index: 25;
-  overflow: visible;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
-  user-select: none;
-}
-
-[data-theme='dark'] .fc-ann-toolbar.fc-ann-toolbar-multirow {
-  background-color: #1e293b;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.6), 0 4px 16px -2px rgba(0, 0, 0, 0.35);
-}
-
-.fc-tb-row {
-  display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  flex-wrap: nowrap;
-  width: 100%;
-  min-height: 28px;
-  overflow-x: auto;
-  overflow-y: visible;
+  padding: 8px 0;
+  background-color: var(--fc-bg-surface);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: none;
 }
 
-.fc-tb-row::-webkit-scrollbar {
+.fc-figma-tool-rail::-webkit-scrollbar {
   display: none;
 }
 
-.fc-tb-row-sep {
-  width: 100%;
-  height: 1px;
-  background-color: var(--fc-border);
-  margin: 2px 0;
-  flex-shrink: 0;
-  opacity: 0.45;
-}
-
-[data-theme='dark'] .fc-tb-row-sep {
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-.fc-tb-active-hint {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--fc-text-muted);
-  white-space: nowrap;
-  padding: 0 8px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  opacity: 0.85;
-  user-select: none;
-}
-
-/* Quick Color Swatches - Clean borderless dots */
-.fc-quick-swatches {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 2px;
-  background-color: transparent;
-  border: none;
-  height: 28px;
-  box-sizing: border-box;
-}
-
-.fc-quick-swatch-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid transparent;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-
-.fc-quick-swatch-dot:hover:not(:disabled) {
-  transform: scale(1.18);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-
-.fc-quick-swatch-dot.is-active {
-  transform: scale(1.15);
-  border-color: #ffffff;
-  box-shadow: 0 0 0 2px var(--fc-accent, #6366f1);
-}
-
-/* Unified group styling in multi-row layout (removes nested card borders) */
-.fc-ann-toolbar-multirow .fc-ann-group {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border-radius: 6px;
-  background-color: transparent;
-  border: none;
-  gap: 2px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  height: 28px;
-}
-
-.fc-ann-toolbar-multirow .fc-ann-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--fc-text-secondary);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  user-select: none;
-  box-sizing: border-box;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.fc-ann-toolbar-multirow .fc-ann-mode-btn:hover:not(:disabled) {
-  color: var(--fc-text-primary);
-  background-color: var(--fc-bg-subtle);
-}
-
-.fc-ann-toolbar-multirow .fc-ann-mode-btn-active {
-  background-color: var(--fc-accent-soft);
-  color: var(--fc-accent);
-  font-weight: 600;
-  border-color: var(--fc-accent-border, var(--fc-border-strong));
-  box-shadow: 0 1px 2px rgba(99, 102, 241, 0.12);
-}
-
-.fc-ann-toolbar-multirow .fc-ann-sep {
-  display: inline-block;
-  width: 1px;
-  height: 16px;
-  background-color: var(--fc-border);
-  margin: 0 3px;
-  flex-shrink: 0;
-  opacity: 0.5;
-}
-
-[data-theme='dark'] .fc-ann-toolbar-multirow .fc-ann-sep {
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-/* Control heights, radius, and alignment consistency across all rows */
-.fc-ann-toolbar-multirow .fc-btn-sm,
-.fc-ann-toolbar-multirow .fc-btn-xs,
-.fc-ann-toolbar-multirow .fc-ann-color-btn,
-.fc-ann-toolbar-multirow .fc-ann-style-btn,
-.fc-ann-toolbar-multirow .fc-ann-layer-btn,
-.fc-ann-toolbar-multirow .fc-ann-props-btn,
-.fc-ann-toolbar-multirow .fc-ann-tb-priority-btn,
-.fc-ann-toolbar-multirow .fc-ann-tb-assignee-btn,
-.fc-ann-toolbar-multirow .fc-ann-action-btn,
-.fc-ann-toolbar-multirow .fc-ann-focus-btn,
-.fc-ann-toolbar-multirow .fc-ann-templates-btn,
-.fc-ann-toolbar-multirow .fc-ann-shortcuts-btn {
-  height: 28px;
-  min-height: 28px;
-  padding: 0 8px;
-  font-size: 11.5px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  box-sizing: border-box;
-}
-
-.fc-ann-toolbar-multirow .fc-ann-zoom-group {
-  display: inline-flex;
+.fc-figma-rail-group {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 3px;
-  background-color: transparent;
-  border: none;
-  padding: 0;
-  height: 28px;
+  width: 100%;
 }
 
-.fc-ann-toolbar-multirow .fc-ann-zoom-btn {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--fc-border);
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-text-secondary);
+.fc-figma-rail-spacer {
+  flex: 1;
+  min-height: 10px;
 }
 
-.fc-ann-toolbar-multirow .fc-ann-zoom-value {
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.fc-figma-rail-bottom {
+  margin-top: auto;
+}
+
+.fc-figma-rail-divider {
+  width: 26px;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 6px 0;
+  flex-shrink: 0;
+}
+
+/* Rail Tool Button */
+.fc-figma-rail-btn {
+  width: 36px;
+  height: 36px;
   min-width: 36px;
-  text-align: center;
-  color: var(--fc-text-primary);
-}
-
-.fc-ann-toolbar-multirow .fc-ann-status {
+  min-height: 36px;
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  height: 28px;
-}
-
-.fc-ann-toolbar-multirow .fc-ann-autosave-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 999px;
-  height: 20px;
-}
-
-.fc-ann-toolbar-multirow .fc-ann-selected-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  height: 22px;
-  background-color: var(--fc-bg-subtle);
-  border: 1px solid var(--fc-border);
-  color: var(--fc-text-primary);
-}
-
-/* Read-only toolbar variant */
-.fc-ann-toolbar-readonly {
-  min-height: 42px;
-  justify-content: flex-start;
-  background-color: var(--fc-bg-app);
-}
-
-.fc-ann-readonly-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background-color: var(--fc-bg-subtle);
-  border: 1px solid var(--fc-border-strong);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fc-text-secondary);
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-/* ==========================================================================
-   Segmented Tool Groups (Group A: Selection, Group B: Drawing, etc.)
-   ========================================================================== */
-
-.fc-ann-group {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--fc-radius-sm);
-  background-color: var(--fc-bg-subtle);
-  border: 1px solid var(--fc-border);
-  gap: 2px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  height: 32px;
-}
-
-.fc-ann-group-appearance,
-.fc-ann-group-org,
-.fc-ann-group-history,
-.fc-ann-group-aux {
-  background-color: transparent;
-  border: none;
-  padding: 0;
-  gap: 4px;
-}
-
-/* Mode and Tool Buttons */
-.fc-ann-mode-btn {
-  display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 26px;
-  padding: 0;
+  position: relative;
+  border-radius: 8px;
   border: 1px solid transparent;
-  border-radius: 4px;
-  background-color: transparent;
+  background: transparent;
   color: var(--fc-text-secondary);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
   cursor: pointer;
-  white-space: nowrap;
-  user-select: none;
+  padding: 0;
+  margin: 0;
   box-sizing: border-box;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  transition: all 120ms ease;
+  flex-shrink: 0;
 }
 
-.fc-ann-mode-btn:hover:not(:disabled) {
-  color: var(--fc-text-primary);
-  background-color: rgba(15, 23, 42, 0.05);
+.fc-figma-rail-btn:hover:not(:disabled) {
+  background-color: var(--fc-primary-soft);
+  color: #ffffff;
 }
 
-.fc-ann-mode-btn:focus-visible {
-  outline: 2px solid var(--fc-accent);
-  outline-offset: 1px;
+.fc-figma-rail-btn.fc-figma-rail-btn-active {
+  background-color: var(--fc-primary);
+  border-color: var(--fc-accent-hover);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--fc-primary-soft);
 }
 
-.fc-ann-mode-btn:disabled {
-  opacity: 0.45;
+.fc-figma-rail-btn.fc-figma-rail-btn-danger:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.fc-figma-rail-btn:disabled {
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
-.fc-ann-mode-btn-active {
-  background-color: var(--fc-bg-surface);
-  color: var(--fc-accent);
-  font-weight: 600;
-  border-color: var(--fc-accent-border, var(--fc-border-strong));
-  box-shadow: var(--fc-shadow-sm);
+.fc-figma-rail-shortcut {
+  display: none;
 }
 
-.fc-ann-tool-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  line-height: 1;
+.fc-figma-collapse-btn {
+  color: var(--fc-text-muted);
 }
 
-/* Visual Dividers */
-.fc-ann-sep {
-  width: 1px;
-  height: 18px;
-  background-color: var(--fc-border);
-  flex-shrink: 0;
-  align-self: center;
-  margin: 0 2px;
-}
-
-/* Anchored Popover Container */
-.fc-ann-popover-anchor {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Generic Button Labels */
-.fc-ann-btn-label {
-  display: inline;
-}
-
-.fc-ann-caret {
-  font-size: 10px;
-  opacity: 0.7;
-  margin-left: 2px;
+.fc-figma-collapse-btn:hover {
+  color: var(--fc-text-primary);
+  background-color: var(--fc-primary-soft);
 }
 
 /* ==========================================================================
-   Group C: Color & Style Controls
+   2. COMPACT FIXED SETTINGS PANEL (Width: 232px)
    ========================================================================== */
 
-.fc-ann-color-btn,
-.fc-ann-style-btn,
-.fc-ann-layer-btn,
-.fc-ann-action-btn,
-.fc-ann-props-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border-radius: var(--fc-radius-sm, 4px);
-  transition: all 120ms ease;
-}
-
-.fc-ann-color-chip {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid var(--fc-bg-surface);
-  box-shadow: 0 0 0 1px var(--fc-border-strong);
-  flex-shrink: 0;
-}
-
-/* Shared Popover Styles (via Portals) */
-.fc-ann-popover {
-  position: fixed;
-  background-color: var(--fc-bg-surface);
-  border: 1px solid var(--fc-border);
-  border-radius: var(--fc-radius-md, 8px);
-  box-shadow: var(--fc-shadow-lg);
-  z-index: 1050;
+.fc-figma-settings-panel {
+  width: 232px;
+  min-width: 232px;
+  max-width: 232px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  animation: fc-pop-in 140ms ease-out;
-}
-
-@keyframes fc-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fc-popover-header {
-  padding: 9px 12px;
   background-color: var(--fc-bg-subtle);
-  border-bottom: 1px solid var(--fc-border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
-.fc-popover-title {
-  font-size: 12px;
+.fc-figma-settings-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.fc-figma-settings-panel::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+}
+
+.fc-figma-settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+
+/* Panel Header */
+.fc-figma-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fc-figma-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fc-figma-selected-badge {
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--fc-text-primary);
+  border-left: 3px solid var(--fc-selected-color, var(--fc-highlight));
+  padding-left: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.fc-popover-close-btn {
+.fc-figma-close-btn {
   background: transparent;
   border: none;
-  color: var(--fc-text-muted);
+  color: #94a3b8;
   font-size: 12px;
   cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 3px;
-  transition: color 120ms ease;
-}
-
-.fc-popover-close-btn:hover {
-  color: var(--fc-text-primary);
-}
-
-.fc-popover-body {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.fc-popover-divider {
-  height: 1px;
-  background-color: var(--fc-border);
-  margin: 2px 0;
-}
-
-/* Color Popover Grid */
-.fc-color-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
-}
-
-.fc-color-swatch-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 8px;
+  padding: 2px 5px;
   border-radius: 4px;
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  font-size: 11.5px;
-  color: var(--fc-text-primary);
-  text-align: left;
+  line-height: 1;
   transition: all 120ms ease;
 }
 
-.fc-color-swatch-item:hover {
-  background-color: var(--fc-bg-subtle);
+.fc-figma-close-btn:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
-.fc-color-swatch-item.is-active {
-  background-color: var(--fc-accent-soft);
-  border-color: var(--fc-accent-border);
+.fc-figma-status-tag {
+  display: inline-block;
+  font-size: 10.5px;
   font-weight: 600;
-  color: var(--fc-accent);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+  width: fit-content;
 }
 
-.fc-color-swatch-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  flex-shrink: 0;
+.fc-figma-status-tag.is-locked {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-.fc-color-swatch-name {
-  flex: 1;
+.fc-figma-status-tag.is-readonly {
+  background-color: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
-.fc-color-swatch-check {
+.fc-figma-status-tag.is-resolved {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.fc-figma-tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fc-figma-tool-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.fc-figma-kbd {
+  font-family: var(--fc-font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.fc-figma-tool-hint {
   font-size: 11px;
-  font-weight: bold;
+  color: #94a3b8;
+  margin: 3px 0 0 0;
+  line-height: 1.35;
 }
 
-.fc-custom-color-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fc-custom-color-input-wrap {
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid var(--fc-border);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fc-custom-color-input {
-  width: 36px;
-  height: 36px;
-  margin: -5px;
-  border: none;
-  cursor: pointer;
-  background: transparent;
-}
-
-.fc-custom-hex-input {
-  flex: 1;
-  height: 26px;
-  border: 1px solid var(--fc-border);
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-family: monospace;
-  padding: 0 8px;
-  background-color: var(--fc-bg-surface);
-  color: var(--fc-text-primary);
-  box-sizing: border-box;
-}
-
-.fc-custom-hex-input:focus {
-  outline: none;
-  border-color: var(--fc-accent);
-}
-
-/* Style Popover Sections */
-.fc-style-pop-section {
+/* Sections */
+.fc-figma-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.fc-style-sec-label {
+.fc-figma-sec-label {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
+  justify-content: space-between;
+  font-size: 10.5px;
   font-weight: 600;
-  color: var(--fc-text-secondary);
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.fc-style-sec-val {
+.fc-figma-sec-val {
   font-size: 11px;
-  font-weight: 600;
-  color: var(--fc-accent);
+  font-weight: 500;
+  color: #e2e8f0;
+  font-family: var(--fc-font-mono, monospace);
+  text-transform: none;
 }
 
-.fc-style-presets-row {
+.fc-figma-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--fc-color-accent-secondary);
+  font-size: 10.5px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-transform: none;
+}
+
+.fc-figma-link-btn:hover {
+  color: var(--fc-accent-hover);
+}
+
+/* Color Picker & Swatches */
+.fc-figma-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fc-figma-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-figma-swatch-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, border-color 120ms ease;
+  box-sizing: border-box;
+}
+
+.fc-figma-swatch-dot:hover:not(:disabled) {
+  transform: scale(1.18);
+}
+
+.fc-figma-swatch-dot.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1.5px var(--fc-accent-hover);
+  transform: scale(1.18);
+}
+
+.fc-figma-picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.fc-figma-native-color {
+  width: 16px;
+  height: 16px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.fc-figma-color-sm {
+  width: 18px;
+  height: 18px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.fc-figma-hex-val {
+  font-family: var(--fc-font-mono, monospace);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+/* Sliders & Inputs */
+.fc-figma-range {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--fc-primary);
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.fc-figma-sub-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Presets & Buttons */
+.fc-figma-presets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.fc-figma-btn-group {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.fc-style-preset-btn {
-  padding: 3px 7px;
-  border: 1px solid var(--fc-border);
-  border-radius: 4px;
-  background-color: var(--fc-bg-surface);
-  color: var(--fc-text-primary);
+.fc-figma-pill-btn {
+  flex: 1;
+  min-width: 32px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  color: #cbd5e1;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
+  padding: 0 6px;
+  box-sizing: border-box;
   transition: all 120ms ease;
+  white-space: nowrap;
 }
 
-.fc-style-preset-btn:hover {
-  background-color: var(--fc-bg-subtle);
-  border-color: var(--fc-border-strong);
+.fc-figma-pill-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
-.fc-style-preset-active {
-  background-color: var(--fc-accent-soft);
-  color: var(--fc-accent);
-  border-color: var(--fc-accent);
+.fc-figma-pill-btn.is-active {
+  background-color: var(--fc-primary-soft);
+  border-color: var(--fc-primary);
+  color: var(--fc-text-primary);
   font-weight: 600;
 }
 
-.fc-style-range {
+/* Select Dropdown */
+.fc-figma-select {
   width: 100%;
-  accent-color: var(--fc-accent);
-  height: 4px;
+  height: 30px;
+  background-color: var(--fc-bg-canvas);
+  border: 1px solid var(--fc-border);
+  border-radius: 6px;
+  color: var(--fc-text-primary);
+  font-size: 11.5px;
+  padding: 0 8px;
+  outline: none;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
-.fc-style-checkbox-label {
+.fc-figma-select:focus {
+  border-color: var(--fc-border-focus);
+}
+
+.fc-figma-select option {
+  background-color: var(--fc-bg-surface);
+  color: var(--fc-text-primary);
+}
+
+.fc-figma-checkbox-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
+  font-size: 11px;
+  color: #cbd5e1;
+  user-select: none;
 }
 
-.fc-style-color-pick-sm {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 1px solid var(--fc-border);
-  border-radius: 4px;
-  cursor: pointer;
-  background: none;
-}
-
-.fc-style-sub-slider {
-  margin-top: 4px;
-  padding-left: 10px;
-  border-left: 2px solid var(--fc-border);
+.fc-figma-zoom-actions {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* ==========================================================================
-   Group D: Organization (Layers, Priority, Assignee, Props)
-   ========================================================================== */
-
-.fc-ann-layer-btn-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.fc-ann-layer-btn-text {
-  max-width: 105px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fc-layer-pop-section-title {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--fc-text-muted);
-  padding: 4px 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.fc-layer-pop-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--fc-text-primary);
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  transition: background-color 120ms ease;
-}
-
-.fc-layer-pop-item:hover {
-  background-color: var(--fc-bg-subtle);
-}
-
-.fc-layer-pop-item-active {
-  background-color: var(--fc-accent-soft);
-  color: var(--fc-accent);
-  font-weight: 600;
-}
-
-.fc-layer-pop-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.fc-layer-pop-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fc-layer-pop-check {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.fc-layer-pop-divider {
-  height: 1px;
-  background-color: var(--fc-border);
-  margin: 4px 0;
-}
-
-.fc-layer-pop-manage-btn {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 6px 8px;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fc-text-secondary);
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
 }
 
-.fc-layer-pop-manage-btn:hover {
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-text-primary);
+.fc-figma-zoom-actions .fc-btn {
+  flex: 1;
 }
 
-.fc-ann-props-badge {
-  background-color: var(--fc-accent);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 999px;
-  margin-left: 2px;
+/* Autosave badge */
+.fc-figma-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 24px;
 }
 
-/* Priority & Assignee Selectors */
-.fc-ann-tb-priority-btn,
-.fc-ann-tb-assignee-btn {
+.fc-figma-autosave-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
-  padding: 3px 8px;
-  height: 28px;
-}
-
-.fc-ann-tb-icon {
-  font-size: 10px;
-  line-height: 1;
-}
-
-.fc-ann-tb-avatar {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 8px;
-  font-weight: 700;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.fc-ann-tb-avatar-sm {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  margin-right: 6px;
-  flex-shrink: 0;
-}
-
-.fc-ann-tb-assignee-text {
-  max-width: 90px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fc-ann-tb-unassigned-text {
-  font-style: italic;
-  opacity: 0.85;
-}
-
-.fc-tb-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 1050;
-  background-color: var(--fc-bg-surface);
-  border: 1px solid var(--fc-border);
-  border-radius: var(--fc-radius-md, 6px);
-  box-shadow: var(--fc-shadow-md);
-  min-width: 145px;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  animation: fc-pop-in 120ms ease-out;
-}
-
-.fc-tb-priority-dropdown {
-  min-width: 130px;
-}
-
-.fc-tb-assignee-dropdown {
-  min-width: 170px;
-  max-height: 240px;
-  overflow-y: auto;
-}
-
-.fc-tb-dropdown-title {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--fc-text-muted);
-  padding: 3px 6px;
-  border-bottom: 1px solid var(--fc-border);
-  margin-bottom: 2px;
-}
-
-.fc-tb-dropdown-item {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 5px 8px;
-  font-size: 11.5px;
-  border-radius: 4px;
-  border: none;
-  background: transparent;
-  color: var(--fc-text-primary);
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 100ms ease;
-}
-
-.fc-tb-dropdown-item:hover {
-  background-color: var(--fc-bg-subtle);
-}
-
-.fc-tb-dropdown-item-active {
-  background-color: var(--fc-accent-soft);
-  font-weight: 600;
-  color: var(--fc-accent);
-}
-
-.fc-tb-dropdown-check {
-  margin-left: auto;
   font-size: 11px;
-  font-weight: bold;
-  color: var(--fc-accent);
+  font-weight: 500;
 }
 
-.fc-tb-dropdown-item-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.fc-figma-autosave-badge.is-saved {
+  color: #34d399;
 }
 
-.fc-tb-unassigned-dot {
-  width: 7px;
-  height: 7px;
+.fc-figma-autosave-badge.is-saving {
+  color: var(--fc-highlight);
+}
+
+.fc-figma-autosave-badge.is-failed {
+  color: #f87171;
+}
+
+.fc-figma-retry-btn {
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #f87171;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+.fc-figma-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--fc-highlight);
   border-radius: 50%;
-  border: 1px dashed var(--fc-text-muted);
-  margin-right: 8px;
+  animation: fc-spin 700ms linear infinite;
   display: inline-block;
 }
 
-/* ==========================================================================
-   Group E: History & Delete
-   ========================================================================== */
-
-.fc-btn-danger-outline {
-  background-color: var(--fc-bg-surface);
-  border-color: var(--fc-danger-border, #fca5a5);
-  color: var(--fc-danger, #dc2626);
-}
-
-.fc-btn-danger-outline:hover:not(:disabled) {
-  background-color: var(--fc-danger-soft, #fef2f2);
-  border-color: var(--fc-danger, #dc2626);
-}
-
-/* ==========================================================================
-   Auxiliary Controls: Zoom, Focus, Templates, Shortcuts
-   ========================================================================== */
-
-.fc-ann-zoom-group {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 2px 4px;
-  border-radius: var(--fc-radius-sm);
-  background-color: var(--fc-bg-subtle);
-  border: 1px solid var(--fc-border);
-  gap: 2px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-.fc-ann-zoom-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  background-color: transparent;
-  color: var(--fc-text-secondary);
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.fc-ann-zoom-btn:hover:not(:disabled) {
-  background-color: var(--fc-bg-surface);
-  color: var(--fc-text-primary);
-}
-
-.fc-ann-zoom-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.fc-ann-zoom-value {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
-  min-width: 38px;
-  text-align: center;
-  user-select: none;
-  font-variant-numeric: tabular-nums;
-  padding: 0 2px;
-  line-height: 1;
-}
-
-.fc-ann-rotation-badge {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--fc-accent);
-  border-color: var(--fc-accent-border);
-}
-
-.fc-ann-magnifier-active {
-  background-color: var(--fc-accent) !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 2px var(--fc-accent-soft);
-}
-
-.fc-ann-focus-btn,
-.fc-ann-templates-btn,
-.fc-ann-shortcuts-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-/* ==========================================================================
-   Status Section: Autosave, Selected Pill, Hints
-   ========================================================================== */
-
-.fc-ann-status {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.fc-ann-autosave-indicator {
-  display: inline-flex;
-  align-items: center;
-  margin-right: 4px;
-}
-
-.fc-ann-autosave-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-
-.fc-ann-autosave-badge.is-saved {
-  color: #15803d;
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-}
-
-.fc-ann-autosave-badge.is-saving {
-  color: #b45309;
-  background-color: #fffbeb;
-  border: 1px solid #fef3c7;
-}
-
-.fc-ann-autosave-badge.is-failed {
-  color: #b91c1c;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-}
-
-.fc-ann-spinner {
-  width: 9px;
-  height: 9px;
-  border: 2px solid #f59e0b;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: fc-ann-spin 0.8s linear infinite;
-}
-
-@keyframes fc-ann-spin {
+@keyframes fc-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.fc-ann-retry-btn {
-  background: #ef4444;
-  color: #ffffff;
-  border: none;
-  border-radius: 3px;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 1px 6px;
-  cursor: pointer;
-  margin-left: 3px;
-  transition: background-color 0.15s ease;
-}
-
-.fc-ann-retry-btn:hover {
-  background: #dc2626;
-}
-
-.fc-ann-selected-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background-color: var(--fc-bg-surface);
-  border: 1px solid var(--fc-border-strong);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-.fc-ann-selected-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--fc-selected-color, var(--fc-accent));
-  flex-shrink: 0;
-}
-
-.fc-ann-readonly-tag {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-text-muted);
-  font-size: 10.5px;
-  font-weight: 500;
-}
-
-.fc-ann-hint {
-  font-size: 12px;
-  color: var(--fc-text-muted);
-}
-
-/* ==========================================================================
-   Floating Variant (Focus Mode)
-   ========================================================================== */
-
-.fc-ann-toolbar-floating {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 38;
-  pointer-events: auto;
-  border-radius: var(--fc-radius-lg, 12px);
-  border: 1px solid var(--fc-border);
-  background-color: var(--fc-bg-surface);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
-  padding: 6px 14px;
-  gap: 8px;
-  flex-wrap: nowrap;
-  max-width: calc(100vw - 24px);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  margin: 0 !important;
-}
-
-.fc-ann-toolbar-floating .fc-ann-status {
-  display: none;
-}
-
-.fc-ann-toolbar-floating.fc-ann-toolbar-multirow {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 6px 12px;
-  gap: 3px;
-  width: auto;
-  max-width: 92vw;
-  overflow: visible;
-  margin: 0 !important;
-}
-
-.fc-ann-toolbar-floating.fc-ann-toolbar-multirow .fc-ann-status {
-  display: flex;
-}
-
-.fc-ann-toolbar.fc-ann-toolbar-bottom.fc-ann-toolbar-multirow,
-.fc-ann-toolbar.fc-ann-toolbar-top.fc-ann-toolbar-multirow {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 6px 12px;
-  gap: 3px;
-  max-width: calc(100% - 32px);
-  overflow: visible;
-  margin: 0 !important;
-}
-
-.fc-ann-drag-handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 28px;
-  padding: 0;
-  margin-right: 2px;
-  color: var(--fc-text-muted);
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-  border-radius: var(--fc-radius-sm, 4px);
-  transition: color 120ms ease, background-color 120ms ease;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-.fc-ann-toolbar-compact .fc-ann-drag-handle {
-  width: 16px;
-  height: 24px;
-}
-
-.fc-ann-drag-handle:hover {
-  color: var(--fc-text-primary);
-  background-color: var(--fc-bg-subtle);
-}
-
-.fc-ann-drag-handle.is-dragging,
-.fc-ann-drag-handle:active {
-  cursor: grabbing !important;
-  color: var(--fc-accent);
-  background-color: var(--fc-accent-soft);
-}
-
-.fc-ann-toolbar-dragging {
-  margin: 0 !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  cursor: grabbing !important;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.12) !important;
-  transition: none !important;
-}
-
-/* User Toolbar Position & Density Preferences */
-.fc-ann-toolbar.fc-ann-toolbar-top {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
-  pointer-events: auto;
-  border-radius: var(--fc-radius-lg, 12px);
-  border: 1px solid var(--fc-border);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
-  background-color: var(--fc-bg-surface);
-  margin: 0 !important;
-  max-width: calc(100% - 32px);
-}
-
-.fc-ann-toolbar.fc-ann-toolbar-bottom {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
-  pointer-events: auto;
-  border-radius: var(--fc-radius-lg, 12px);
-  border: 1px solid var(--fc-border);
-  box-shadow: var(--fc-shadow-lg);
-  background-color: var(--fc-bg-surface);
-  padding: 6px 14px;
-  max-width: calc(100% - 32px);
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  margin: 0 !important;
-}
-
-/* Phase 22E: Collapsible Toolbar & Smooth Positioning */
-.fc-ann-toolbar.fc-ann-toolbar-collapsed {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  padding: 3px 8px 3px 6px;
+/* Shortcuts Cheat Sheet Grid */
+.fc-figma-shortcuts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 5px;
-  min-height: 32px;
-  height: 32px;
-  width: auto;
-  border-radius: 999px;
-  background-color: var(--fc-bg-surface);
-  border: 1px solid var(--fc-border);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
-  user-select: none;
-  overflow: visible;
-  pointer-events: auto;
-  animation: fc-ann-collapse-fade-in 0.14s ease-out;
-  margin: 0 !important;
 }
 
-[data-theme='dark'] .fc-ann-toolbar.fc-ann-toolbar-collapsed {
-  background-color: #1e293b;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.fc-ann-toolbar-collapsed .fc-ann-drag-handle {
-  height: 20px;
-  width: 14px;
-  margin-right: 0;
-}
-
-@keyframes fc-ann-collapse-fade-in {
-  from {
-    opacity: 0.6;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.fc-ann-collapsed-expand-btn {
-  display: inline-flex;
+.fc-figma-shortcut-row {
+  display: flex;
   align-items: center;
   gap: 6px;
-  background: transparent;
-  border: none;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
-  cursor: pointer;
-  line-height: 1;
-  transition: background-color 120ms ease, color 120ms ease;
+  font-size: 10.5px;
+  color: #94a3b8;
 }
 
-.fc-ann-collapsed-expand-btn:hover {
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-accent, #2563eb);
+.fc-figma-shortcut-row kbd {
+  font-family: var(--fc-font-mono, monospace);
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 14px;
+  text-align: center;
 }
 
-.fc-ann-collapsed-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  color: var(--fc-accent, #2563eb);
+/* Delete section */
+.fc-figma-delete-section {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.fc-ann-collapsed-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
-}
-
-.fc-ann-collapsed-text {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
-  letter-spacing: -0.01em;
-}
-
-.fc-ann-collapsed-action-hint {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--fc-text-muted);
-  background-color: var(--fc-bg-subtle);
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--fc-border);
-}
-
-.fc-ann-collapsed-chevron {
-  display: inline-flex;
-  align-items: center;
-  color: var(--fc-text-muted);
-  margin-left: 1px;
-  transition: transform 120ms ease;
-}
-
-.fc-ann-collapsed-expand-btn:hover .fc-ann-collapsed-chevron {
-  color: var(--fc-text-primary);
-  transform: translateY(1px);
-}
-
-/* Collapse toggle button on open toolbar */
-.fc-ann-collapse-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  height: 24px;
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: var(--fc-radius-sm, 4px);
-  border: 1px solid var(--fc-border);
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-text-secondary);
-  cursor: pointer;
-  flex-shrink: 0;
-  margin-left: auto;
-  line-height: 1;
-  transition: all 120ms ease;
-}
-
-.fc-ann-collapse-toggle-btn:hover {
-  background-color: var(--fc-bg-hover, #e2e8f0);
-  color: var(--fc-text-primary);
-  border-color: var(--fc-border-strong);
-}
-
-.fc-ann-collapse-toggle-text {
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.fc-ann-toolbar.fc-ann-toolbar-compact {
-  padding: 3px 8px;
-  min-height: 38px;
-  gap: 4px;
-}
-
-.fc-ann-toolbar.fc-ann-toolbar-compact .fc-ann-group {
-  height: 28px;
-}
-
-.fc-ann-toolbar.fc-ann-toolbar-compact .fc-ann-mode-btn {
-  width: 24px;
-  height: 22px;
-}
-
-/* ==========================================================================
-   Responsive Adaptations (1920px, 1440px, 1366px, and 125%/150% Zoom)
-   ========================================================================== */
-
-@media (max-width: 1440px) {
-  .fc-ann-btn-responsive-hide {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1200px) {
-  .fc-ann-hint,
-  .fc-tb-active-hint {
-    display: none !important;
-  }
-  .fc-ann-status {
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 960px) {
-  .fc-ann-btn-label {
-    display: none !important;
-  }
-  .fc-ann-layer-btn-text {
-    max-width: 70px;
+/* Responsive Behavior for Smaller Viewports */
+@media (max-width: 900px) {
+  .fc-figma-settings-panel {
+    position: absolute;
+    left: 48px;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.6);
   }
 }

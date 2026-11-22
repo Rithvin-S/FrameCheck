@@ -121,7 +121,7 @@
 
 .fc-ram-mode-tab-active {
   background-color: var(--fc-bg-surface, #ffffff);
-  color: var(--fc-accent, #6366f1) !important;
+  color: var(--fc-primary) !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
@@ -224,7 +224,7 @@
 
 .fc-ram-toggle-btn-active {
   background-color: var(--fc-bg-surface, #ffffff);
-  color: var(--fc-accent, #6366f1);
+  color: var(--fc-primary);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
@@ -310,7 +310,7 @@
 /* Stage Viewport */
 .fc-ram-stage-viewport {
   flex: 1;
-  background-color: #080d1a;
+  background-color: var(--fc-bg-canvas);
   overflow: hidden;
   position: relative;
   display: flex;
@@ -347,8 +347,8 @@
 .fc-ram-sbs-pane {
   display: flex;
   flex-direction: column;
-  background-color: #0b1120;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border);
   border-radius: 8px;
   overflow: hidden;
   position: relative;
@@ -356,8 +356,8 @@
 
 .fc-ram-pane-header {
   padding: 6px 12px;
-  background-color: rgba(15, 23, 42, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--fc-bg-subtle);
+  border-bottom: 1px solid var(--fc-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -374,17 +374,18 @@
 }
 
 .fc-ram-tag-orig {
-  background-color: #334155;
-  color: #f1f5f9;
+  background-color: var(--fc-bg-muted);
+  color: var(--fc-text-primary);
 }
 
 .fc-ram-tag-repl {
-  background-color: #1e3a8a;
-  color: #93c5fd;
+  background-color: var(--fc-badge-bg);
+  color: var(--fc-badge-text);
+  border: 1px solid var(--fc-badge-border);
 }
 
 .fc-ram-pane-file {
-  color: #94a3b8;
+  color: var(--fc-text-secondary);
   font-size: 11.5px;
 }
 
@@ -477,11 +478,11 @@
   width: 100%;
   padding: 8px 12px;
   border-radius: 6px;
-  border: 1px solid #f87171;
+  border: 1px solid var(--fc-danger-border);
   font-size: 13px;
   font-family: inherit;
-  color: #0f172a;
-  background-color: #ffffff;
+  color: var(--fc-text-primary);
+  background-color: var(--fc-bg-input);
   box-sizing: border-box;
   resize: vertical;
 }
@@ -495,8 +496,8 @@
 /* Footer */
 .fc-ram-footer {
   padding: 12px 20px;
-  border-top: 1px solid var(--fc-border, #e2e8f0);
-  background-color: var(--fc-bg-surface, #ffffff);
+  border-top: 1px solid var(--fc-border);
+  background-color: var(--fc-bg-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -1,21 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   PROPERTY_TYPES,
   validateCustomPropertiesList,
 } from '../services/annotationState.js';
+import { calculateLateralPopoverCoords } from './popoverPositioning.js';
 import './AnnotationPropertiesModal.css';
 
+/**
+ * Compact Floating Popover for Structured Annotation Properties.
+ * Visually anchored to the Structured Properties button in the Tool Settings panel.
+ * Supports lateral/vertical auto-placement (prefers right, falls back to left/below),
+ * outside-click dismissal, Escape key dismissal, and viewport clipping prevention.
+ */
 export function AnnotationPropertiesModal({
   isOpen,
   annotation,
   canEdit = false,
   onClose,
   onSave,
+  anchorEl = null,
 }) {
   const [properties, setProperties] = useState([]);
   const [validationError, setValidationError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  const popoverRef = useRef(null);
+  const [coords, setCoords] = useState(null);
+
+  // Synchronize internal form state when opened with annotation
   useEffect(() => {
     if (isOpen && annotation) {
       const initial = Array.isArray(annotation.customProperties)
@@ -32,6 +45,102 @@ export function AnnotationPropertiesModal({
       setIsSaving(false);
     }
   }, [isOpen, annotation]);
+
+  // Viewport-aware positioning: anchors to Structured Properties button
+  const updateCoords = useCallback(() => {
+    const trigger =
+      anchorEl ||
+      (typeof document !== 'undefined'
+        ? (document.querySelector('.fc-structured-props-btn') ||
+           document.querySelector('.fc-props-trigger-btn'))
+        : null);
+
+    if (!trigger) {
+      // Safe fallback if trigger is not currently in DOM
+      setCoords({
+        left: Math.round(Math.max(12, 260)),
+        top: Math.round(Math.max(12, 100)),
+        bottom: 'auto',
+        width: Math.min(390, window.innerWidth - 24),
+        maxHeight: Math.min(480, window.innerHeight - 24),
+        placement: 'right',
+      });
+      return;
+    }
+
+    const nextCoords = calculateLateralPopoverCoords(trigger, {
+      preferredWidth: 390,
+      estimatedHeight: 400,
+      maxLimitHeight: 520,
+      margin: 12,
+      gap: 8,
+    });
+    setCoords(nextCoords);
+  }, [anchorEl]);
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      updateCoords();
+    }
+  }, [isOpen, updateCoords]);
+
+  // Keep popover coordinates synchronized on window resize and container scroll
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleUpdate = () => {
+      updateCoords();
+    };
+
+    window.addEventListener('resize', handleUpdate);
+    window.addEventListener('scroll', handleUpdate, true);
+    return () => {
+      window.removeEventListener('resize', handleUpdate);
+      window.removeEventListener('scroll', handleUpdate, true);
+    };
+  }, [isOpen, updateCoords]);
+
+  // Outside click and Escape key dismissal
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (e) => {
+      const trigger =
+        anchorEl ||
+        (typeof document !== 'undefined'
+          ? (document.querySelector('.fc-structured-props-btn') ||
+             document.querySelector('.fc-props-trigger-btn'))
+          : null);
+
+      const isInsideTrigger = trigger && trigger.contains(e.target);
+      const isInsidePopover =
+        popoverRef.current && popoverRef.current.contains(e.target);
+
+      // If user clicks the trigger button itself, let the trigger's onClick handle toggle
+      if (isInsideTrigger) {
+        return;
+      }
+
+      // If click occurred outside both the trigger and the popover, close the popover
+      if (!isInsidePopover) {
+        onClose?.();
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose?.();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, anchorEl, onClose]);
 
   if (!isOpen || !annotation) return null;
 
@@ -119,44 +228,57 @@ export function AnnotationPropertiesModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fc-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="fc-props-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSaving) onClose();
+      ref={popoverRef}
+      className="fc-props-popover"
+      style={{
+        position: 'fixed',
+        left: coords ? `${coords.left}px` : 'auto',
+        top: coords && coords.top !== 'auto' ? `${coords.top}px` : 'auto',
+        bottom: coords && coords.bottom !== 'auto' ? `${coords.bottom}px` : 'auto',
+        width: coords ? `${coords.width}px` : '390px',
+        maxHeight: coords ? `${coords.maxHeight}px` : '480px',
+        zIndex: 1050,
       }}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="fc-props-title"
     >
-      <div className="fc-props-modal">
-        <div className="fc-props-modal-header">
-          <div>
-            <h3 id="fc-props-title" className="fc-props-title">
-              Annotation #{annotation.displayNumber} Custom Properties
-            </h3>
-            <p className="fc-props-subtitle">
-              Associate structured metadata, attributes, and tags with this annotation.
-            </p>
+      <div className="fc-props-popover-inner">
+        {/* Compact Header */}
+        <div className="fc-props-popover-header">
+          <div className="fc-props-header-left">
+            <span className="fc-props-header-icon" aria-hidden="true">📋</span>
+            <div>
+              <h3 id="fc-props-title" className="fc-props-title">
+                Structured Properties
+              </h3>
+              <span className="fc-props-subtitle">
+                Annotation #{annotation.displayNumber || ''} metadata
+              </span>
+            </div>
           </div>
           <button
             type="button"
-            className="fc-modal-close-btn"
+            className="fc-props-close-btn"
             onClick={onClose}
             disabled={isSaving}
-            aria-label="Close"
+            aria-label="Close properties popover"
+            title="Close (Esc)"
           >
             ✕
           </button>
         </div>
 
+        {/* Content Body */}
         <form onSubmit={handleSave} className="fc-props-form">
           <div className="fc-props-list-container">
             {properties.length === 0 ? (
               <div className="fc-props-empty-state">
-                <span className="fc-props-empty-icon">📋</span>
-                <h4>No custom properties</h4>
-                <p>Add structured metadata fields such as priority, component, severity, or due date.</p>
+                <span className="fc-props-empty-icon" aria-hidden="true">📋</span>
+                <h4>No structured properties</h4>
+                <p>Add metadata fields such as priority, component, severity, or due date.</p>
                 {canEdit ? (
                   <button
                     type="button"
@@ -172,9 +294,9 @@ export function AnnotationPropertiesModal({
                 <table className="fc-props-table">
                   <thead>
                     <tr>
-                      <th style={{ width: '28%' }}>Property Name</th>
-                      <th style={{ width: '22%' }}>Type</th>
-                      <th style={{ width: '42%' }}>Value</th>
+                      <th style={{ width: '30%' }}>Name</th>
+                      <th style={{ width: '28%' }}>Type</th>
+                      <th style={{ width: '34%' }}>Value</th>
                       {canEdit ? <th style={{ width: '8%', textAlign: 'center' }}></th> : null}
                     </tr>
                   </thead>
@@ -186,7 +308,7 @@ export function AnnotationPropertiesModal({
                             <input
                               type="text"
                               className="fc-input fc-props-input"
-                              placeholder="e.g. Priority, Browser"
+                              placeholder="e.g. Severity"
                               value={prop.name}
                               disabled={isSaving}
                               onChange={(e) =>
@@ -229,13 +351,13 @@ export function AnnotationPropertiesModal({
                                   handleUpdateField(prop.id, 'value', e.target.checked)
                                 }
                               />
-                              <span>{prop.value ? 'Yes / True' : 'No / False'}</span>
+                              <span>{prop.value ? 'Yes' : 'No'}</span>
                             </label>
                           ) : prop.type === PROPERTY_TYPES.NUMBER ? (
                             <input
                               type="number"
                               className="fc-input fc-props-input"
-                              placeholder="Numeric value"
+                              placeholder="0"
                               value={prop.value}
                               disabled={!canEdit || isSaving}
                               onChange={(e) =>
@@ -265,7 +387,7 @@ export function AnnotationPropertiesModal({
                                     }
                                   >
                                     {prop.options.length === 0 ? (
-                                      <option value="">(No options defined)</option>
+                                      <option value="">(No options)</option>
                                     ) : (
                                       prop.options.map((opt, i) => (
                                         <option key={i} value={opt}>
@@ -290,7 +412,7 @@ export function AnnotationPropertiesModal({
                                     <input
                                       type="text"
                                       className="fc-input fc-props-add-opt-input"
-                                      placeholder="+ option"
+                                      placeholder="+ opt"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                           e.preventDefault();
@@ -343,7 +465,7 @@ export function AnnotationPropertiesModal({
             <div className="fc-props-add-row">
               <button
                 type="button"
-                className="fc-btn fc-btn-secondary fc-btn-sm"
+                className="fc-btn fc-btn-secondary fc-btn-xs"
                 onClick={handleAddProperty}
                 disabled={isSaving}
               >
@@ -358,10 +480,11 @@ export function AnnotationPropertiesModal({
             </div>
           ) : null}
 
-          <div className="fc-props-modal-footer">
+          {/* Compact Popover Footer */}
+          <div className="fc-props-popover-footer">
             <button
               type="button"
-              className="fc-btn fc-btn-secondary"
+              className="fc-btn fc-btn-secondary fc-btn-xs"
               onClick={onClose}
               disabled={isSaving}
             >
@@ -370,7 +493,7 @@ export function AnnotationPropertiesModal({
             {canEdit ? (
               <button
                 type="submit"
-                className="fc-btn fc-btn-primary"
+                className="fc-btn fc-btn-primary fc-btn-xs"
                 disabled={isSaving}
               >
                 {isSaving ? 'Saving…' : 'Save Properties'}
@@ -379,7 +502,7 @@ export function AnnotationPropertiesModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
-

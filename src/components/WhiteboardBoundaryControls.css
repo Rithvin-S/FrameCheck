@@ -1,0 +1,162 @@
+/* FrameCheck — Whiteboard Visual Crop & Document Boundary Floating Control Bar */
+.fc-wb-boundary-controls-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background-color: var(--fc-bg-surface, #ffffff);
+  border: 1.5px solid var(--fc-primary, #3b82f6);
+  border-radius: var(--fc-radius-md, 8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  user-select: none;
+  animation: fc-wb-slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 95vw;
+  flex-wrap: wrap;
+}
+
+[data-theme='dark'] .fc-wb-boundary-controls-bar,
+.dark-theme .fc-wb-boundary-controls-bar,
+body.dark-theme .fc-wb-boundary-controls-bar {
+  background-color: var(--fc-bg-surface, #1e293b);
+  border-color: var(--fc-primary, #3b82f6);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes fc-wb-slide-down {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.fc-wb-bc-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fc-primary, #3b82f6);
+  padding-right: 8px;
+  border-right: 1px solid var(--fc-border, #e2e8f0);
+}
+
+[data-theme='dark'] .fc-wb-bc-title-group,
+.dark-theme .fc-wb-bc-title-group,
+body.dark-theme .fc-wb-bc-title-group {
+  border-right-color: var(--fc-border, #334155);
+}
+
+.fc-wb-bc-warning-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+[data-theme='dark'] .fc-wb-bc-warning-pill,
+.dark-theme .fc-wb-bc-warning-pill,
+body.dark-theme .fc-wb-bc-warning-pill {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.fc-wb-bc-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--fc-border, #cbd5e1);
+  margin: 0 2px;
+}
+
+[data-theme='dark'] .fc-wb-bc-divider,
+.dark-theme .fc-wb-bc-divider,
+body.dark-theme .fc-wb-bc-divider {
+  background-color: var(--fc-border, #334155);
+}
+
+.fc-wb-bc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--fc-border, #cbd5e1);
+  background-color: var(--fc-bg-surface, #ffffff);
+  color: var(--fc-text-primary, #0f172a);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.fc-wb-bc-btn:hover {
+  background-color: var(--fc-bg-subtle, #f1f5f9);
+  border-color: var(--fc-border-hover, #94a3b8);
+}
+
+[data-theme='dark'] .fc-wb-bc-btn,
+.dark-theme .fc-wb-bc-btn,
+body.dark-theme .fc-wb-bc-btn {
+  background-color: var(--fc-bg-surface, #1e293b);
+  border-color: var(--fc-border, #334155);
+  color: var(--fc-text-primary, #f8fafc);
+}
+
+[data-theme='dark'] .fc-wb-bc-btn:hover,
+.dark-theme .fc-wb-bc-btn:hover,
+body.dark-theme .fc-wb-bc-btn:hover {
+  background-color: var(--fc-bg-canvas, #0f172a);
+  border-color: var(--fc-primary, #3b82f6);
+}
+
+.fc-wb-bc-btn-primary {
+  background-color: var(--fc-primary, #2563eb);
+  border-color: var(--fc-primary, #2563eb);
+  color: #ffffff !important;
+}
+
+.fc-wb-bc-btn-primary:hover {
+  background-color: var(--fc-primary-hover, #1d4ed8);
+  border-color: var(--fc-primary-hover, #1d4ed8);
+}
+
+.fc-wb-bc-btn-fit {
+  border-color: var(--fc-primary-soft, rgba(59, 130, 246, 0.4));
+  color: var(--fc-primary, #2563eb);
+}
+
+.fc-wb-bc-btn-fit:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.fc-wb-bc-btn-cancel {
+  color: var(--fc-text-muted, #64748b);
+}
+
+.fc-wb-bc-btn-export {
+  background-color: var(--fc-bg-subtle, #f8fafc);
+  border-color: var(--fc-border, #cbd5e1);
+  font-weight: 700;
+}
+
+.fc-wb-bc-btn-export:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff !important;
+}

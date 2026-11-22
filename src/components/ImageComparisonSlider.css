@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: #0b0f19;
+  background-color: var(--fc-bg-canvas);
 }
 
 /* Central Stage */
@@ -56,7 +56,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
-  background-color: #030712;
+  background-color: var(--fc-bg-canvas);
   border-radius: 2px;
 }
 
@@ -97,7 +97,7 @@
   pointer-events: auto;
   touch-action: none;
   outline: none;
-  background-color: #ffffff;
+  background-color: var(--fc-border-hover);
 }
 
 .fc-divider-vertical {
@@ -106,7 +106,7 @@
   width: 2px;
   margin-left: -1px;
   cursor: ew-resize;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.7), 0 0 14px rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.7), 0 0 14px var(--fc-primary-soft);
 }
 
 .fc-divider-horizontal {
@@ -115,7 +115,7 @@
   height: 2px;
   margin-top: -1px;
   cursor: ns-resize;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.7), 0 0 14px rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.7), 0 0 14px var(--fc-primary-soft);
 }
 
 /* Central Circular Grab Handle Knob */
@@ -127,9 +127,9 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #ffffff;
-  color: #0f172a;
-  border: 2px solid #38bdf8;
+  background: var(--fc-bg-surface);
+  color: var(--fc-text-primary);
+  border: 2px solid var(--fc-accent);
   box-shadow:
     0 4px 14px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(0, 0, 0, 0.25);
@@ -147,8 +147,8 @@
   transform: translate(-50%, -50%) scale(1.1);
   box-shadow:
     0 6px 20px rgba(0, 0, 0, 0.6),
-    0 0 16px rgba(56, 189, 248, 0.7);
-  border-color: #0284c7;
+    0 0 16px rgba(0, 0, 0, 0.4);
+  border-color: var(--fc-primary);
 }
 
 .fc-cmp-slider-divider:active .fc-cmp-divider-handle {
@@ -161,7 +161,7 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: #0284c7;
+  color: var(--fc-color-accent-secondary);
   margin-top: 1px;
   letter-spacing: -0.02em;
 }
@@ -174,12 +174,12 @@
   align-items: center;
   gap: 8px;
   padding: 5px 12px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--fc-bg-surface, rgba(15, 23, 42, 0.85));
+  border: 1px solid var(--fc-border, rgba(255, 255, 255, 0.15));
   border-radius: 8px;
   backdrop-filter: blur(8px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-  color: #f8fafc;
+  color: var(--fc-text-primary, #f8fafc);
   pointer-events: none;
   user-select: none;
   font-size: 12px;
@@ -209,7 +209,7 @@
 
 .fc-cmp-label-name {
   font-weight: 500;
-  color: #e2e8f0;
+  color: var(--fc-text-primary, #e2e8f0);
   max-width: 220px;
   white-space: nowrap;
   overflow: hidden;
@@ -218,7 +218,7 @@
 
 .fc-cmp-label-dims {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--fc-text-muted, #94a3b8);
   font-variant-numeric: tabular-nums;
 }
 
@@ -233,8 +233,8 @@
   align-items: center;
   gap: 10px;
   padding: 6px 14px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--fc-bg-surface, rgba(15, 23, 42, 0.88));
+  border: 1px solid var(--fc-border, rgba(255, 255, 255, 0.16));
   border-radius: 20px;
   backdrop-filter: blur(8px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
@@ -246,16 +246,16 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  background: rgba(30, 41, 59, 0.8);
+  background: var(--fc-bg-subtle, rgba(30, 41, 59, 0.8));
   border-radius: 12px;
   padding: 2px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--fc-border, rgba(255, 255, 255, 0.08));
 }
 
 .fc-cmp-preset-btn {
   background: none;
   border: none;
-  color: #cbd5e1;
+  color: var(--fc-text-secondary, #cbd5e1);
   font-size: 11px;
   font-weight: 600;
   padding: 3px 6px;
@@ -271,8 +271,8 @@
 }
 
 .fc-cmp-preset-btn.active {
-  background: #38bdf8;
-  color: #0f172a;
+  background: var(--fc-primary);
+  color: #ffffff;
 }
 
 .fc-cmp-controls-sep {

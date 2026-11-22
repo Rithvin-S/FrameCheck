@@ -2,12 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { AppearanceToggle } from './AppearanceToggle.jsx';
 import { NotificationBell } from './NotificationBell.jsx';
 import { WorkspaceLayoutMenu } from './WorkspaceLayoutMenu.jsx';
 import { calculatePopoverCoords } from './popoverPositioning.js';
 import { REVIEW_STATUS_LABELS } from '../services/batchService.js';
 import { formatRoleLabel } from '../services/profileService.js';
+import { MeetingMinutesModal } from './MeetingMinutesModal.jsx';
 import './Header.css';
 import './ReviewHeader.css';
 
@@ -17,7 +18,7 @@ import './ReviewHeader.css';
  * Enforces predictable, dedicated layout boundaries across three groups:
  * 1. Workspace Identity (Brand -> Back to Batch -> Batch Name -> Review Status -> FigJam Workspace Switcher)
  * 2. Review Context (Image Position Pill, neatly centered)
- * 3. Workspace Actions (Figma Collaborator Presence -> Primary Actions [Present, Export] -> Layout Popover -> Secondary Utilities)
+ * 3. Workspace Actions (Figma Collaborator Presence -> Primary Actions [Present, Review Call] -> Layout Popover -> Secondary Utilities)
  */
 export function ReviewHeader({
   batchId,
@@ -50,13 +51,14 @@ export function ReviewHeader({
   onDeleteLayout = null,
   onOpenPreferences = null,
   onTogglePresentationMode = null,
-  onOpenExportModal = null,
   onOpenOnboarding = null,
+  activeCall = null,
+  onOpenReviewCall = null,
 }) {
   const { profile, signOut } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
+  const [isMomOpen, setIsMomOpen] = useState(false);
 
   // Collaborator presence popover state
   const [isCollabOpen, setIsCollabOpen] = useState(false);
@@ -163,7 +165,8 @@ export function ReviewHeader({
   };
 
   return (
-    <header className="fc-review-header">
+    <>
+      <header className="fc-review-header">
       {/* 1. Workspace Identity */}
       <div className="fc-review-identity-group">
         <Link to="/dashboard" className="fc-brand" title="Go to Dashboard" aria-label="FrameCheck Dashboard">
@@ -217,7 +220,7 @@ export function ReviewHeader({
           >
             <path d="M10 13L5 8l5-5" />
           </svg>
-          <span>Back to Batch</span>
+          <span className="fc-back-text">Back to Batch</span>
         </Link>
 
         {batchReviewStatus && REVIEW_STATUS_LABELS[batchReviewStatus] ? (
@@ -226,7 +229,7 @@ export function ReviewHeader({
             title={`Status: ${REVIEW_STATUS_LABELS[batchReviewStatus]}`}
           >
             <span className="fc-status-dot" aria-hidden="true" />
-            {REVIEW_STATUS_LABELS[batchReviewStatus]}
+            <span className="fc-status-text">{REVIEW_STATUS_LABELS[batchReviewStatus]}</span>
           </span>
         ) : null}
 
@@ -280,8 +283,10 @@ export function ReviewHeader({
         ) : null}
       </div>
 
-      {/* 2. Review Context / Collaborators (Center) */}
-      <div className="fc-review-context-group">
+      <div className="fc-header-section-divider" aria-hidden="true" />
+
+      {/* 2. Collaboration Controls */}
+      <div className="fc-review-context-group fc-review-collab-group">
         <div className="fc-collab-presence-container">
           <button
             ref={collabBtnRef}
@@ -309,7 +314,8 @@ export function ReviewHeader({
               <path d="M14 14v-1.5a2.5 2.5 0 0 0-1.8-2.4" />
               <path d="M10.5 2.6a2.5 2.5 0 0 1 0 4.8" />
             </svg>
-            <span>Collaborators ({activeReviewers?.length > 0 ? activeReviewers.length : 1})</span>
+            <span className="fc-collab-btn-label">Collaborators</span>
+            <span className="fc-collab-btn-count">({activeReviewers?.length > 0 ? activeReviewers.length : 1})</span>
           </button>
 
           {isCollabOpen && typeof document !== 'undefined' && document.body
@@ -426,6 +432,8 @@ export function ReviewHeader({
         </div>
       </div>
 
+      <div className="fc-header-section-divider" aria-hidden="true" />
+
       {/* 3. Workspace Actions */}
       <div className="fc-review-actions-group">
         {/* Primary review actions cluster */}
@@ -457,13 +465,49 @@ export function ReviewHeader({
             </button>
           ) : null}
 
-          {onOpenExportModal ? (
+          {canReview && onOpenReviewCall ? (
             <button
               type="button"
-              className="fc-header-action-btn fc-header-export-btn"
-              onClick={onOpenExportModal}
-              title="Export / Download Annotated Image (PNG/JPEG)"
-              aria-label="Export Annotated Image"
+              className={`fc-header-action-btn fc-header-call-btn ${activeCall ? 'is-active-call' : ''}`}
+              onClick={onOpenReviewCall}
+              title={
+                activeCall
+                  ? `Join active Review Call (${activeCall.participantCount || 1} participant${(activeCall.participantCount || 1) > 1 ? 's' : ''})`
+                  : 'Start a Review Call with other reviewers'
+              }
+              aria-label={activeCall ? 'Join Review Call' : 'Start Review Call'}
+            >
+              {activeCall ? (
+                <span className="fc-call-header-dot" aria-hidden="true" />
+              ) : (
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M23 7l-7 5 7 5V7z" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+              )}
+              <span className="fc-action-text">
+                {activeCall ? `Join Call (${activeCall.participantCount || 1})` : 'Review Call'}
+              </span>
+            </button>
+          ) : null}
+
+          {canReview && (
+            <button
+              type="button"
+              className="fc-header-action-btn fc-header-mom-btn"
+              onClick={() => setIsMomOpen(true)}
+              title="Open Review Meeting Minutes (M.O.M.)"
+              aria-label="Meeting Minutes"
             >
               <svg
                 width="13"
@@ -476,13 +520,14 @@ export function ReviewHeader({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
               </svg>
-              <span className="fc-action-text">Export</span>
+              <span className="fc-action-text">Minutes</span>
             </button>
-          ) : null}
+          )}
         </div>
 
         {/* Layout popover menu */}
@@ -506,9 +551,12 @@ export function ReviewHeader({
             onOpenPreferences={onOpenPreferences}
           />
         ) : null}
+      </div>
 
-        {/* Secondary utilities & user identity cluster */}
-        <div className="fc-header-util-cluster" role="group" aria-label="Utilities and account">
+      <div className="fc-header-section-divider fc-header-divider-user" aria-hidden="true" />
+
+      {/* 4. Secondary Utilities & User Identity Cluster */}
+      <div className="fc-header-util-cluster fc-review-user-group" role="group" aria-label="Utilities and account">
           {onOpenPreferences ? (
             <button
               type="button"
@@ -562,32 +610,7 @@ export function ReviewHeader({
             </button>
           ) : null}
 
-          <button
-            type="button"
-            className="fc-theme-toggle-btn"
-            onClick={toggleTheme}
-            title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-            aria-label={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          >
-            {isDark ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-            )}
-          </button>
-
+          <AppearanceToggle />
           <NotificationBell />
 
           {profile ? (
@@ -610,13 +633,43 @@ export function ReviewHeader({
                 onClick={handleSignOut}
                 disabled={signingOut}
                 title="Sign out of FrameCheck"
+                aria-label="Sign out"
               >
-                {signingOut ? '…' : 'Sign Out'}
+                <svg
+                  className="fc-signout-icon"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span className="fc-signout-text">{signingOut ? '…' : 'Sign Out'}</span>
               </button>
             </div>
           ) : null}
         </div>
-      </div>
-    </header>
+      </header>
+
+      {isMomOpen && (
+        <MeetingMinutesModal
+          isOpen={isMomOpen}
+          onClose={() => setIsMomOpen(false)}
+          batchId={batchId}
+          batchName={batchName}
+          reviewCallId={activeCall?.id}
+          user={profile}
+          profile={profile}
+          initialCall={activeCall}
+        />
+      )}
+    </>
   );
 }

@@ -267,7 +267,7 @@
 }
 
 .fc-thumb-status-resolved {
-  background-color: #3b82f6;
+  background-color: var(--fc-primary);
   color: #ffffff;
 }
 

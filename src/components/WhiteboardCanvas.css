@@ -1,11 +1,21 @@
+/* ==========================================================================
+   FrameCheck — Collaborative Flowchart Whiteboard Canvas Styles
+   ========================================================================== */
+
 .fc-whiteboard-canvas-viewport {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #f8fafc;
+  background-color: var(--fc-bg-canvas, #0C0420);
   user-select: none;
   touch-action: none;
+}
+
+[data-theme='dark'] .fc-whiteboard-canvas-viewport,
+.dark-theme .fc-whiteboard-canvas-viewport,
+body.dark-theme .fc-whiteboard-canvas-viewport {
+  background-color: var(--fc-bg-canvas, #0C0420);
 }
 
 .fc-wb-grid-svg {
@@ -36,11 +46,47 @@
   pointer-events: none;
 }
 
-/* Shapes & Connectors */
+/* Artboard Boundary */
+.fc-wb-artboard-boundary {
+  pointer-events: none;
+}
+
+.fc-wb-artboard-bg {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.fc-wb-artboard-bg.fc-wb-boundary-active {
+  stroke: #3b82f6 !important;
+  stroke-width: 2.5px;
+  stroke-dasharray: 8 4;
+}
+
+.fc-wb-bhandle {
+  pointer-events: auto;
+  transition: transform 0.08s ease;
+}
+
+.fc-wb-bhandle:hover rect {
+  fill: #3b82f6;
+  stroke: #ffffff;
+}
+
+.fc-wb-boundary-move-header {
+  pointer-events: auto;
+  user-select: none;
+  cursor: move;
+  transition: filter 0.15s ease;
+}
+
+.fc-wb-boundary-move-header:hover {
+  filter: brightness(1.15);
+}
+
+/* Flowchart Shapes & Connectors */
 .fc-wb-interactive-shape {
   cursor: move;
   pointer-events: auto;
-  transition: stroke-width 0.1s ease;
+  transition: stroke-width 0.12s ease;
 }
 
 .fc-wb-interactive-shape:hover {
@@ -54,7 +100,27 @@
 }
 
 .fc-wb-handle:hover {
-  transform: scale(1.3);
+  transform: scale(1.35);
+}
+
+/* Connection Port Anchors */
+.fc-wb-shape-ports circle {
+  transition: opacity 0.15s ease, r 0.15s ease;
+}
+
+.fc-wb-port-highlight {
+  animation: fc-port-pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes fc-port-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
 }
 
 /* Sticky Notes */
@@ -67,20 +133,20 @@
   flex-direction: column;
   padding: 14px 14px 8px 14px;
   border-radius: 4px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
   cursor: move;
   pointer-events: auto;
   transition: box-shadow 0.15s ease;
 }
 
 .fc-wb-sticky-note:hover {
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 
 .fc-wb-sticky-note.selected {
-  outline: 2px solid var(--fc-primary, #2563eb);
+  outline: 2px solid var(--fc-primary, #7B4664);
   outline-offset: 2px;
-  box-shadow: 0 8px 28px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 8px 28px rgba(123, 70, 100, 0.3);
 }
 
 .fc-wb-sticky-textarea {
@@ -136,8 +202,8 @@
 }
 
 .fc-wb-text-box.selected {
-  border-color: var(--fc-primary, #2563eb);
-  background-color: rgba(37, 99, 235, 0.02);
+  border-color: var(--fc-primary, #7B4664);
+  background-color: rgba(123, 70, 100, 0.08);
 }
 
 .fc-wb-plain-textarea {
@@ -153,6 +219,46 @@
   cursor: text;
 }
 
+/* In-place Shape Text Editor */
+.fc-wb-shape-text-editor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  box-sizing: border-box;
+  z-index: 20;
+}
+
+.fc-wb-shape-textarea {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid #3b82f6;
+  border-radius: 4px;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  padding: 4px 6px;
+  line-height: 1.3;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.fc-wb-shape-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.fc-wb-inner-text-container {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 /* Resize Handles */
 .fc-wb-resize-handle {
   position: absolute;
@@ -160,10 +266,9 @@
   right: -4px;
   width: 12px;
   height: 12px;
-  background-color: #ffffff;
-  border: 2px solid var(--fc-primary, #2563eb);
+  background-color: var(--fc-bg-surface, #ffffff);
+  border: 2px solid var(--fc-primary, #7B4664);
   border-radius: 2px;
   cursor: nwse-resize;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
-

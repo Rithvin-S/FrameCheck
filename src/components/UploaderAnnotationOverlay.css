@@ -33,16 +33,16 @@
 
 /* Selected Annotation State */
 .fc-uiv-ann-group-selected .fc-uiv-ann-shape {
-  stroke: #38bdf8 !important;
+  stroke: var(--fc-accent-hover, #9F6496) !important;
   stroke-width: 3.5px !important;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 12px rgba(14, 165, 233, 0.45));
+  filter: drop-shadow(0 0 6px rgba(159, 100, 150, 0.85)) drop-shadow(0 0 12px rgba(123, 70, 100, 0.45));
 }
 
 .fc-uiv-ann-group-selected .fc-uiv-ann-badge-rect {
-  fill: #0284c7 !important;
-  stroke: #38bdf8 !important;
+  fill: var(--fc-primary, #7B4664) !important;
+  stroke: var(--fc-accent-hover, #9F6496) !important;
   stroke-width: 2.5px !important;
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+  filter: drop-shadow(0 0 8px rgba(159, 100, 150, 0.6));
 }
 
 /* Badge Base Styling */
@@ -75,9 +75,9 @@
 }
 
 [data-theme='dark'] .fc-uiv-comment-card {
-  background: rgba(15, 23, 42, 0.94);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: var(--fc-bg-surface, #5D3C64);
+  border-color: var(--fc-border, rgba(159, 100, 150, 0.35));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--fc-border-subtle, rgba(159, 100, 150, 0.2));
 }
 
 @keyframes fc-uiv-card-slide-up {
@@ -85,6 +85,7 @@
     opacity: 0;
     transform: translateY(12px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -102,8 +103,8 @@
 }
 
 [data-theme='dark'] .fc-uiv-card-header {
-  background: rgba(30, 41, 59, 0.6);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: var(--fc-bg-subtle, #4A2F50);
+  border-bottom-color: var(--fc-border, rgba(255, 255, 255, 0.1));
 }
 
 .fc-uiv-card-header-left {
@@ -122,7 +123,7 @@
   font-size: 11.5px;
   font-weight: 700;
   color: #ffffff;
-  background-color: var(--fc-accent, #2563eb);
+  background-color: var(--fc-accent, #7B4664);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -215,12 +216,12 @@
   background-color: var(--fc-bg-subtle, #f1f5f9);
   border-radius: var(--fc-radius-sm, 6px);
   padding: 10px 12px;
-  border-left: 3px solid var(--fc-accent, #2563eb);
+  border-left: 3px solid var(--fc-accent, #7B4664);
 }
 
 [data-theme='dark'] .fc-uiv-card-comment-box {
-  background-color: rgba(30, 41, 59, 0.5);
-  border-left-color: #38bdf8;
+  background-color: var(--fc-bg-subtle, rgba(74, 47, 80, 0.6));
+  border-left-color: var(--fc-highlight, #D39180);
 }
 
 .fc-uiv-card-comment-box-empty {
@@ -285,8 +286,8 @@
 }
 
 [data-theme='dark'] .fc-uiv-card-footer {
-  background: rgba(30, 41, 59, 0.4);
-  border-top-color: rgba(255, 255, 255, 0.08);
+  background: var(--fc-bg-subtle, #4A2F50);
+  border-top-color: var(--fc-border, rgba(255, 255, 255, 0.08));
 }
 
 .fc-uiv-card-nav-btn {
@@ -328,9 +329,9 @@
   right: 4px;
   padding: 1px 5px;
   border-radius: 999px;
-  background-color: rgba(15, 23, 42, 0.85);
+  background-color: var(--fc-bg-canvas, rgba(12, 4, 32, 0.85));
   backdrop-filter: blur(4px);
-  color: #38bdf8;
+  color: var(--fc-highlight, #D39180);
   font-size: 9.5px;
   font-weight: 700;
   line-height: 1.2;
@@ -343,20 +344,20 @@
 
 .fc-uiv-thumb-ann-sub {
   font-size: 11px;
-  color: #0284c7;
+  color: var(--fc-color-accent-secondary, #BA6E8F);
   font-weight: 600;
 }
 
 [data-theme='dark'] .fc-uiv-thumb-ann-sub {
-  color: #38bdf8;
+  color: var(--fc-highlight, #D39180);
 }
 
 .fc-uiv-stage-annotations-pill {
   font-size: 11px;
   font-weight: 600;
-  color: #0284c7;
-  background-color: rgba(2, 132, 199, 0.12);
-  border: 1px solid rgba(2, 132, 199, 0.28);
+  color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary-soft, rgba(123, 70, 100, 0.12));
+  border: 1px solid var(--fc-primary-border, rgba(123, 70, 100, 0.28));
   padding: 2px 8px;
   border-radius: 4px;
   display: inline-flex;
@@ -365,9 +366,9 @@
 }
 
 [data-theme='dark'] .fc-uiv-stage-annotations-pill {
-  color: #38bdf8;
-  background-color: rgba(56, 189, 248, 0.15);
-  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--fc-highlight, #D39180);
+  background-color: var(--fc-highlight-soft, rgba(211, 145, 128, 0.15));
+  border-color: var(--fc-highlight-border, rgba(211, 145, 128, 0.3));
 }
 
 /* Attached Reference Chips in Comment Card */
@@ -408,9 +409,9 @@
 }
 
 .fc-uiv-card-ref-chip:hover {
-  background-color: var(--fc-accent-soft, #eff6ff);
-  border-color: var(--fc-accent-border, #bfdbfe);
-  color: var(--fc-accent, #2563eb);
+  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18));
+  border-color: var(--fc-accent-border, rgba(159, 100, 150, 0.4));
+  color: var(--fc-accent, #7B4664);
 }
 
 [data-theme='dark'] .fc-uiv-card-ref-chip {
@@ -420,8 +421,8 @@
 }
 
 [data-theme='dark'] .fc-uiv-card-ref-chip:hover {
-  background-color: rgba(37, 99, 235, 0.2);
-  border-color: var(--fc-accent, #2563eb);
+  background-color: var(--fc-primary-soft, rgba(123, 70, 100, 0.35));
+  border-color: var(--fc-accent-hover, #9F6496);
   color: #ffffff;
 }
 
@@ -445,7 +446,7 @@
 }
 
 .fc-uiv-card-ref-chip:hover .fc-uiv-card-ref-badge {
-  background-color: var(--fc-accent, #2563eb);
+  background-color: var(--fc-accent, #7B4664);
   color: #ffffff;
-  border-color: var(--fc-accent, #2563eb);
+  border-color: var(--fc-accent, #7B4664);
 }

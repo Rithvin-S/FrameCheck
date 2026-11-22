@@ -5,6 +5,70 @@ let hasDiscussionsTable = true;
 const localDiscussionStore = new Map(); // batchId -> Map<annotationId, message[]>
 
 /**
+ * 3-state comment correction status definitions:
+ * - 'new': Red (#EF4444) — Newly reported issue
+ * - 'in_progress': Orange (#F59E0B) — Issue is being worked on
+ * - 'corrected': Green (#22C55E) — Issue has been corrected
+ */
+export const COMMENT_STATUSES = Object.freeze({
+  NEW: 'new',
+  IN_PROGRESS: 'in_progress',
+  CORRECTED: 'corrected',
+});
+
+export const COMMENT_STATUS_CONFIG = Object.freeze({
+  new: {
+    id: 'new',
+    label: 'New',
+    color: '#EF4444',
+    dotColor: '#EF4444',
+    icon: '🔴',
+    description: 'Newly reported issue',
+  },
+  in_progress: {
+    id: 'in_progress',
+    label: 'In Progress',
+    color: '#F59E0B',
+    dotColor: '#F59E0B',
+    icon: '🟠',
+    description: 'Issue is being worked on',
+  },
+  corrected: {
+    id: 'corrected',
+    label: 'Corrected',
+    color: '#22C55E',
+    dotColor: '#22C55E',
+    icon: '🟢',
+    description: 'Issue has been corrected',
+  },
+});
+
+export const COMMENT_STATUS_OPTIONS = Object.freeze([
+  COMMENT_STATUS_CONFIG.new,
+  COMMENT_STATUS_CONFIG.in_progress,
+  COMMENT_STATUS_CONFIG.corrected,
+]);
+
+/**
+ * Ensures a comment status value is strictly one of 'new' | 'in_progress' | 'corrected'.
+ * Defaults gracefully to 'new'.
+ */
+export function normalizeCommentStatus(status) {
+  if (status === 'in_progress' || status === 'corrected' || status === 'new') {
+    return status;
+  }
+  return 'new';
+}
+
+/**
+ * Returns configuration object (label, color, icon, description) for a comment status.
+ */
+export function getCommentStatusConfig(status) {
+  const norm = normalizeCommentStatus(status);
+  return COMMENT_STATUS_CONFIG[norm] || COMMENT_STATUS_CONFIG.new;
+}
+
+/**
  * Normalizes a raw database or local discussion message.
  */
 export function mapDiscussionRow(row, authorFallback = 'Reviewer') {
@@ -28,6 +92,7 @@ export function mapDiscussionRow(row, authorFallback = 'Reviewer') {
     authorName,
     authorRole,
     message: String(row.message || '').trim(),
+    status: normalizeCommentStatus(row.status),
     createdAt: row.created_at || row.createdAt || new Date().toISOString(),
     updatedAt: row.updated_at || row.updatedAt || null,
   };
@@ -52,7 +117,7 @@ export async function listBatchDiscussions(batchId) {
   }
 
   try {
-    // Attempt query with profiles join
+    // Attempt query with profiles join and status
     let rows = null;
     let queryError = null;
 
@@ -64,6 +129,7 @@ export async function listBatchDiscussions(batchId) {
           annotation_id,
           user_id,
           message,
+          status,
           created_at,
           updated_at,
           author:profiles (
@@ -128,7 +194,7 @@ export async function listBatchDiscussions(batchId) {
 }
 
 /**
- * Creates a new discussion message for an annotation.
+ * Creates a new discussion message for an annotation with an independent correction status.
  */
 export async function createDiscussionMessage({
   batchId,
@@ -137,6 +203,7 @@ export async function createDiscussionMessage({
   authorName = 'Reviewer',
   authorRole = 'reviewer',
   message,
+  status = 'new',
   mentionableUsers = [],
 }) {
   const trimmed = String(message || '').trim();
@@ -150,23 +217,37 @@ export async function createDiscussionMessage({
     throw new Error('Annotation and user IDs are required.');
   }
 
+  const normStatus = normalizeCommentStatus(status);
   const mentionedUserIds = extractMentionedUserIds(trimmed, mentionableUsers);
 
   // If Supabase is configured and table exists, persist to database
   if (isSupabaseConfigured && supabase && hasDiscussionsTable) {
     try {
-      const { data, error } = await supabase
+      let insertPayload = {
+        annotation_id: annotationId,
+        user_id: userId,
+        message: trimmed,
+        status: normStatus,
+      };
+
+      let res = await supabase
         .from('annotation_discussions')
-        .insert({
-          annotation_id: annotationId,
-          user_id: userId,
-          message: trimmed,
-        })
+        .insert(insertPayload)
         .select()
         .single();
 
-      if (error) {
-        throw error;
+      // If status column hasn't been migrated yet in target database, retry without it
+      if (res.error && (res.error.message?.includes('column "status"') || res.error.code === '42703')) {
+        delete insertPayload.status;
+        res = await supabase
+          .from('annotation_discussions')
+          .insert(insertPayload)
+          .select()
+          .single();
+      }
+
+      if (res.error) {
+        throw res.error;
       }
 
       // Sync mentions to annotation_mentions table
@@ -178,7 +259,8 @@ export async function createDiscussionMessage({
       }
 
       const createdMsg = mapDiscussionRow({
-        ...data,
+        ...res.data,
+        status: normStatus,
         authorName,
         authorRole,
       });
@@ -214,6 +296,7 @@ export async function createDiscussionMessage({
     authorName,
     authorRole,
     message: trimmed,
+    status: normStatus,
     createdAt: new Date().toISOString(),
     updatedAt: null,
   };
@@ -237,6 +320,104 @@ export async function createDiscussionMessage({
   }
 
   return fallbackMsg;
+}
+
+/**
+ * Updates the independent correction status of an existing discussion message.
+ */
+export async function updateDiscussionMessageStatus({
+  batchId,
+  annotationId,
+  messageId,
+  status,
+  userId = null,
+  isAdmin = false,
+}) {
+  if (!messageId || !annotationId) {
+    throw new Error('Message ID and Annotation ID are required.');
+  }
+
+  const normStatus = normalizeCommentStatus(status);
+  const now = new Date().toISOString();
+
+  // Update in-memory local cache
+  let updatedMsg = null;
+  if (batchId) {
+    const batchMap = localDiscussionStore.get(batchId);
+    if (batchMap && batchMap.has(annotationId)) {
+      const list = batchMap.get(annotationId);
+      const idx = list.findIndex((m) => m.id === messageId);
+      if (idx !== -1) {
+        // Enforce permission: author or admin
+        if (userId && !isAdmin && list[idx].userId !== userId) {
+          throw new Error('You do not have permission to change this comment status.');
+        }
+        updatedMsg = {
+          ...list[idx],
+          status: normStatus,
+          updatedAt: now,
+        };
+        const newList = [...list];
+        newList[idx] = updatedMsg;
+        batchMap.set(annotationId, newList);
+      }
+    }
+  }
+
+  if (isSupabaseConfigured && supabase && hasDiscussionsTable) {
+    try {
+      const { data, error } = await supabase
+        .from('annotation_discussions')
+        .update({
+          status: normStatus,
+          updated_at: now,
+        })
+        .eq('id', messageId)
+        .select(`
+          id,
+          annotation_id,
+          user_id,
+          message,
+          status,
+          created_at,
+          updated_at,
+          author:profiles (
+            display_name,
+            role
+          )
+        `)
+        .single();
+
+      if (error) {
+        // If column status does not exist yet on database, warn and return local updatedMsg
+        if (error.message?.includes('column "status"') || error.code === '42703') {
+          console.warn('Status column not yet migrated in database, updated locally.');
+          return updatedMsg || {
+            id: messageId,
+            annotationId,
+            status: normStatus,
+            updatedAt: now,
+          };
+        }
+        throw error;
+      }
+
+      return mapDiscussionRow(data) || updatedMsg;
+    } catch (dbErr) {
+      console.warn('Database discussion status update failed:', dbErr);
+      if (updatedMsg) return updatedMsg;
+      throw dbErr;
+    }
+  }
+
+  return (
+    updatedMsg || {
+      id: messageId,
+      annotationId,
+      status: normStatus,
+      updatedAt: now,
+    }
+  );
 }
 
 /**
@@ -278,4 +459,3 @@ export async function deleteDiscussionMessage({
     return false;
   }
 }
-

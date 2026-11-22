@@ -236,10 +236,14 @@ export function mapAnnotationRow(row, creatorNameFallback = '') {
     cx: type === ANNOTATION_TYPES.CIRCLE ? Number(geometry.cx ?? row.cx) : null,
     cy: type === ANNOTATION_TYPES.CIRCLE ? Number(geometry.cy ?? row.cy) : null,
     r: type === ANNOTATION_TYPES.CIRCLE ? Number(geometry.r ?? row.r) : null,
-    color: String(row.color || '#dc2626').toLowerCase(),
+    color: getReviewerColor(row.created_by) || String(row.color || '#dc2626').toLowerCase(),
     comment: row.comment ?? '',
     status: row.status === 'resolved' ? 'resolved' : 'open',
-    style: row.style && typeof row.style === 'object' ? row.style : {},
+    style: {
+      ...(row.style && typeof row.style === 'object' ? row.style : {}),
+      strokeColor: getReviewerColor(row.created_by),
+      ...(row.style?.fillEnabled ? { fillColor: getReviewerColor(row.created_by) } : {}),
+    },
     customProperties: Array.isArray(row.custom_properties) ? row.custom_properties : [],
     labels: Array.isArray(row.labels) ? row.labels : [],
     layerId: String(row.layer_id || 'default'),
@@ -476,9 +480,14 @@ export async function createAnnotation({
     .trim()
     .toLowerCase();
   const validGeometry = validateAnnotationGeometry(geometry, normalizedType);
-  const validColor = validateColor(color);
+  const reviewerColor = getReviewerColor(createdBy);
+  const validColor = reviewerColor || validateColor(color);
   const validComment = normalizeAnnotationComment(comment);
-  const validStyle = normalizeAnnotationStyle(style, validColor);
+  const validStyle = normalizeAnnotationStyle({
+    ...style,
+    strokeColor: validColor,
+    ...(style?.fillEnabled ? { fillColor: validColor } : {}),
+  }, validColor);
   const validProps = validateCustomPropertiesList(customProperties);
   const validLabels = validateAnnotationLabels(labels);
   const validPriority = normalizeAnnotationPriority(priority);
@@ -1953,6 +1962,20 @@ export function subscribeToBatchReviewRealtime({
                   annotationId: payload.new.annotation_id,
                   userId: payload.new.user_id,
                   message: payload.new.message,
+                  status: payload.new.status || 'new',
+                  createdAt: payload.new.created_at,
+                  updatedAt: payload.new.updated_at,
+                },
+              });
+            } else if (payload.eventType === 'UPDATE' && payload.new) {
+              onDiscussionChange({
+                action: 'updated',
+                message: {
+                  id: payload.new.id,
+                  annotationId: payload.new.annotation_id,
+                  userId: payload.new.user_id,
+                  message: payload.new.message,
+                  status: payload.new.status || 'new',
                   createdAt: payload.new.created_at,
                   updatedAt: payload.new.updated_at,
                 },

@@ -8,10 +8,11 @@ import {
   PRESET_LABELS,
   PRIORITY_CONFIG,
   getReviewerColor,
+  getCorrectionStatusDotColor,
+  getCorrectionStatusLabel,
 } from '../services/annotationState.js';
 import { MentionInput } from './MentionInput.jsx';
 import { ReactionPills } from './ReactionPills.jsx';
-import { ActivityTimeline } from './ActivityTimeline.jsx';
 import { ReferenceImagesPanel } from './ReferenceImagesPanel.jsx';
 import { getReferenceSignedUrl } from '../services/referenceImageService.js';
 import {
@@ -23,6 +24,10 @@ import {
   CHECKLIST_CATEGORIES,
   calculateChecklistProgress,
 } from '../services/checklistService.js';
+import {
+  COMMENT_STATUS_OPTIONS,
+  getCommentStatusConfig,
+} from '../services/discussionService.js';
 import './ReviewSidebar.css';
 
 function getInitials(name) {
@@ -522,7 +527,19 @@ function AnnotationCompactCard({
               isResolved ? 'fc-ann-status-resolved' : 'fc-ann-status-open'
             }`}
           >
-            {isResolved ? 'Resolved' : 'Open'}
+            <span
+              style={{
+                display: 'inline-block',
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                backgroundColor: getCorrectionStatusDotColor(annotation),
+                marginRight: '4px',
+                verticalAlign: 'middle',
+              }}
+              aria-hidden="true"
+            />
+            {getCorrectionStatusLabel(annotation)}
           </span>
         </div>
       </div>
@@ -534,6 +551,103 @@ function AnnotationCompactCard({
         )}
       </p>
     </article>
+  );
+}
+
+function CommentCorrectionStatusBadge({ status, canEdit, onChangeStatus }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+  const currentConfig = getCommentStatusConfig(status);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  if (!canEdit) {
+    return (
+      <span
+        className="fc-comment-status-pill"
+        title={`Status: ${currentConfig.label} — ${currentConfig.description}`}
+        aria-label={`Status: ${currentConfig.label}`}
+      >
+        <span
+          className="fc-comment-status-dot"
+          style={{ backgroundColor: currentConfig.color }}
+          aria-hidden="true"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <div className="fc-comment-status-badge-wrap" ref={containerRef} onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        className={`fc-comment-status-pill fc-comment-status-interactive${isOpen ? ' is-active' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen(!isOpen);
+        }}
+        title={`Status: ${currentConfig.label} (click to change)`}
+        aria-label={`Status: ${currentConfig.label}. Click to change.`}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+      >
+        <span
+          className="fc-comment-status-dot"
+          style={{ backgroundColor: currentConfig.color }}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen ? (
+        <div className="fc-comment-status-popover" role="menu">
+          <div className="fc-comment-status-popover-header">Update Status</div>
+          {COMMENT_STATUS_OPTIONS.map((opt) => {
+            const isCurrent = opt.id === (status || 'new');
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="menuitem"
+                className={`fc-comment-status-popover-item${isCurrent ? ' is-current' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsOpen(false);
+                  if (!isCurrent) {
+                    onChangeStatus?.(opt.id);
+                  }
+                }}
+              >
+                <span
+                  className="fc-comment-status-dot"
+                  style={{ backgroundColor: opt.color }}
+                  aria-hidden="true"
+                />
+                <span className="fc-comment-status-popover-label">{opt.label}</span>
+                {isCurrent ? <span className="fc-comment-status-popover-check" aria-hidden="true">✓</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -572,6 +686,7 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
     searchQuery = '',
     discussions = [],
     onCreateDiscussionMessage = null,
+    onUpdateDiscussionStatus = null,
     onDeleteDiscussionMessage = null,
     activities = [],
   },
@@ -586,9 +701,10 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
   const [isLabelMenuOpen, setIsLabelMenuOpen] = useState(false);
   const [isPriorityMenuOpen, setIsPriorityMenuOpen] = useState(false);
   const [isAssigneeMenuOpen, setIsAssigneeMenuOpen] = useState(false);
-  const [isDiscussionOpen, setIsDiscussionOpen] = useState(false);
+  const [isDiscussionOpen, setIsDiscussionOpen] = useState(() => Boolean(discussions && discussions.length > 0));
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [replyStatus, setReplyStatus] = useState('new');
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [replyError, setReplyError] = useState('');
   const [customLabelInput, setCustomLabelInput] = useState('');
@@ -596,6 +712,12 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
   const editInputRef = useRef(null);
   const priorityMenuRef = useRef(null);
   const assigneeMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (discussions && discussions.length > 0) {
+      setIsDiscussionOpen(true);
+    }
+  }, [annotation?.id, discussions?.length]);
 
   const handleSendReply = async (e) => {
     e?.preventDefault();
@@ -613,9 +735,10 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
     setIsSubmittingReply(true);
     setReplyError('');
     try {
-      const ok = await onCreateDiscussionMessage?.(annotation.id, trimmed);
+      const ok = await onCreateDiscussionMessage?.(annotation.id, trimmed, replyStatus);
       if (ok) {
         setReplyText('');
+        setReplyStatus('new');
       } else {
         setReplyError('Failed to post reply.');
       }
@@ -979,7 +1102,19 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
             className={`fc-ann-status-pill ${isResolved ? 'fc-ann-status-resolved' : 'fc-ann-status-open'
               }`}
           >
-            {isResolved ? 'Resolved' : 'Open'}
+            <span
+              style={{
+                display: 'inline-block',
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                backgroundColor: getCorrectionStatusDotColor(annotation),
+                marginRight: '5px',
+                verticalAlign: 'middle',
+              }}
+              aria-hidden="true"
+            />
+            {getCorrectionStatusLabel(annotation)}
           </span>
         </div>
 
@@ -1339,6 +1474,13 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
                             {highlightSearchText(msg.authorName, searchQuery, `msg-auth-${msg.id}`)}
                             {isAuthor ? ' (You)' : ''}
                           </span>
+                          <CommentCorrectionStatusBadge
+                            status={msg.status || 'new'}
+                            canEdit={!readOnly && (isAuthor || isAdmin)}
+                            onChangeStatus={(nextStatus) =>
+                              onUpdateDiscussionStatus?.(annotation.id, msg.id, nextStatus)
+                            }
+                          />
                           <span className="fc-ann-discussion-time">
                             {formatTimestamp(msg.createdAt)}
                           </span>
@@ -1381,14 +1523,48 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
                     className="fc-ann-discussion-input"
                   />
                   {replyError ? <p className="fc-ann-discussion-error">{replyError}</p> : null}
-                  <div className="fc-ann-discussion-actions">
-                    <button
-                      type="submit"
-                      className="fc-btn fc-btn-primary fc-btn-xs fc-ann-reply-btn"
-                      disabled={!replyText.trim() || isSubmittingReply}
-                    >
-                      {isSubmittingReply ? 'Sending…' : 'Reply'}
-                    </button>
+                  <div className="fc-ann-discussion-controls">
+                    <div className="fc-comment-status-selector" role="radiogroup" aria-label="Comment correction status">
+                      <span className="fc-comment-status-selector-label">Status:</span>
+                      {COMMENT_STATUS_OPTIONS.map((opt) => {
+                        const isSelected = replyStatus === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            className={`fc-comment-status-opt-btn${isSelected ? ' is-selected' : ''}`}
+                            onClick={() => setReplyStatus(opt.id)}
+                            title={`${opt.label}: ${opt.description}`}
+                            style={
+                              isSelected
+                                ? {
+                                    borderColor: opt.color,
+                                    backgroundColor: `${opt.color}18`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            <span
+                              className="fc-comment-status-dot"
+                              style={{ backgroundColor: opt.color }}
+                              aria-hidden="true"
+                            />
+                            <span className="fc-comment-status-opt-label">{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="fc-ann-discussion-actions">
+                      <button
+                        type="submit"
+                        className="fc-btn fc-btn-primary fc-btn-xs fc-ann-reply-btn"
+                        disabled={!replyText.trim() || isSubmittingReply}
+                      >
+                        {isSubmittingReply ? 'Sending…' : 'Reply'}
+                      </button>
+                    </div>
                   </div>
                 </form>
               ) : (
@@ -1518,7 +1694,7 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
               <button
                 type="button"
                 className="fc-btn fc-btn-secondary fc-btn-sm"
-                onClick={() => onOpenPropertiesModal?.(annotation)}
+                onClick={(e) => onOpenPropertiesModal?.(annotation, e.currentTarget)}
                 title="View/edit structured properties"
               >
                 Props{annotation.customProperties?.length ? ` (${annotation.customProperties.length})` : ''}
@@ -1867,6 +2043,7 @@ export function ReviewSidebar({
   onUpdateAnnotationPriority = null,
   discussions = {},
   onCreateDiscussionMessage = null,
+  onUpdateDiscussionStatus = null,
   onDeleteDiscussionMessage = null,
   checklists = [],
   onToggleChecklistItem = null,
@@ -1883,9 +2060,6 @@ export function ReviewSidebar({
   const [activePopupAnnotationId, setActivePopupAnnotationId] = useState(null);
   const [popupCoords, setPopupCoords] = useState(null);
   const popupRef = useRef(null);
-  const [selectedLayerFilter, setSelectedLayerFilter] = useState('all');
-  const [selectedLabelFilter, setSelectedLabelFilter] = useState('all');
-  const [selectedPriorityFilter, setSelectedPriorityFilter] = useState('all');
   const [selectedAssigneeFilter, setSelectedAssigneeFilter] = useState('all');
 
   const layerMap = useMemo(() => {
@@ -1910,19 +2084,6 @@ export function ReviewSidebar({
       (u) => u.role === 'reviewer' || u.role === 'admin' || u.role === 'owner'
     );
   }, [mentionableUsers]);
-
-  const allBatchLabels = useMemo(() => {
-    const set = new Set();
-    for (const ann of annotations) {
-      if (Array.isArray(ann.labels)) {
-        for (const l of ann.labels) {
-          const name = String(l.name || l.text || l || '').trim();
-          if (name) set.add(name);
-        }
-      }
-    }
-    return Array.from(set).sort();
-  }, [annotations]);
 
   const referencesByAnnotation = useMemo(() => {
     const map = new Map();
@@ -1965,15 +2126,6 @@ export function ReviewSidebar({
     };
   }, [annotations]);
 
-  const priorityCounts = useMemo(() => {
-    const pCounts = { all: annotations.length, critical: 0, high: 0, medium: 0, low: 0 };
-    for (const ann of annotations) {
-      const p = ann.priority || 'medium';
-      if (pCounts[p] !== undefined) pCounts[p]++;
-    }
-    return pCounts;
-  }, [annotations]);
-
   const assigneeFilterCounts = useMemo(() => {
     let unassigned = 0;
     let assignedToMe = 0;
@@ -1991,27 +2143,6 @@ export function ReviewSidebar({
     return annotations.filter((ann) => {
       if (activeTab === 'open' && ann.status === 'resolved') return false;
       if (activeTab === 'resolved' && ann.status !== 'resolved') return false;
-
-      // Layer filter
-      if (selectedLayerFilter !== 'all') {
-        const lid = ann.layerId || 'default';
-        if (lid !== selectedLayerFilter) return false;
-      }
-
-      // Label filter
-      if (selectedLabelFilter !== 'all') {
-        const annLabels = Array.isArray(ann.labels) ? ann.labels : [];
-        const hasLabel = annLabels.some(
-          (l) => (l.name || l.text || l).toLowerCase() === selectedLabelFilter.toLowerCase()
-        );
-        if (!hasLabel) return false;
-      }
-
-      // Phase 20A: Priority filter
-      if (selectedPriorityFilter !== 'all') {
-        const p = ann.priority || 'medium';
-        if (p !== selectedPriorityFilter) return false;
-      }
 
       // Phase 20A: Assignee filter
       if (selectedAssigneeFilter !== 'all') {
@@ -2036,9 +2167,6 @@ export function ReviewSidebar({
   }, [
     activeTab,
     annotations,
-    selectedLayerFilter,
-    selectedLabelFilter,
-    selectedPriorityFilter,
     selectedAssigneeFilter,
     searchQuery,
     layerMap,
@@ -2054,29 +2182,6 @@ export function ReviewSidebar({
         id: 'status',
         label: `Status: ${activeTab === 'open' ? 'Open' : 'Resolved'}`,
         onClear: () => onTabChange('all'),
-      });
-    }
-    if (selectedLayerFilter !== 'all') {
-      const layerName = layerMap.get(selectedLayerFilter) || selectedLayerFilter;
-      list.push({
-        id: 'layer',
-        label: `Layer: ${layerName}`,
-        onClear: () => setSelectedLayerFilter('all'),
-      });
-    }
-    if (selectedLabelFilter !== 'all') {
-      list.push({
-        id: 'label',
-        label: `Label: ${selectedLabelFilter}`,
-        onClear: () => setSelectedLabelFilter('all'),
-      });
-    }
-    if (selectedPriorityFilter !== 'all') {
-      const pLabel = PRIORITY_CONFIG[selectedPriorityFilter]?.label || selectedPriorityFilter;
-      list.push({
-        id: 'priority',
-        label: `Priority: ${pLabel}`,
-        onClear: () => setSelectedPriorityFilter('all'),
       });
     }
     if (selectedAssigneeFilter !== 'all') {
@@ -2105,21 +2210,14 @@ export function ReviewSidebar({
     return list;
   }, [
     activeTab,
-    selectedLayerFilter,
-    selectedLabelFilter,
-    selectedPriorityFilter,
     selectedAssigneeFilter,
     searchQuery,
-    layerMap,
     reviewerMap,
     onTabChange,
   ]);
 
   const handleResetAllFilters = useCallback(() => {
     onTabChange('all');
-    setSelectedLayerFilter('all');
-    setSelectedLabelFilter('all');
-    setSelectedPriorityFilter('all');
     setSelectedAssigneeFilter('all');
     setSearchQuery('');
   }, [onTabChange]);
@@ -2156,10 +2254,9 @@ export function ReviewSidebar({
       ? imageMetaById.get(draftAnnotation.imageId)
       : null;
 
-  const isActivity = sidebarMode === 'activity';
   const isReferences = sidebarMode === 'references';
   const isChecklist = sidebarMode === 'checklist';
-  const label = isActivity ? 'Activity' : isReferences ? 'References' : isChecklist ? 'Checklist' : 'Comments';
+  const label = isReferences ? 'References' : isChecklist ? 'Checklists' : 'Comments';
 
   const prevSelectedAnnotationIdRef = useRef(selectedAnnotationId);
   useEffect(() => {
@@ -2308,21 +2405,7 @@ export function ReviewSidebar({
           title={`Click to expand ${label.toLowerCase()} panel`}
         >
           <span className="fc-collapsed-icon" aria-hidden="true">
-            {isActivity ? (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-            ) : isReferences ? (
+            {isReferences ? (
               <svg
                 width="16"
                 height="16"
@@ -2352,11 +2435,7 @@ export function ReviewSidebar({
               </svg>
             )}
           </span>
-          {isActivity ? (
-            activities.length > 0 ? (
-              <span className="fc-collapsed-badge-neutral">{activities.length}</span>
-            ) : null
-          ) : isReferences ? (
+          {isReferences ? (
             references.length > 0 ? (
               <span className="fc-collapsed-badge-neutral">{references.length}</span>
             ) : null
@@ -2402,22 +2481,11 @@ export function ReviewSidebar({
               aria-selected={sidebarMode === 'comments'}
               className={`fc-sidebar-nav-tab${sidebarMode === 'comments' ? ' fc-sidebar-nav-tab-active' : ''}`}
               onClick={() => onSidebarModeChange?.('comments')}
+              title="Comments"
+              aria-label="Comments"
             >
               <span>Comments</span>
               <span className="fc-sidebar-nav-badge">{counts.all}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="fc-sidebar-mode-activity"
-              aria-selected={sidebarMode === 'activity'}
-              className={`fc-sidebar-nav-tab${sidebarMode === 'activity' ? ' fc-sidebar-nav-tab-active' : ''}`}
-              onClick={() => onSidebarModeChange?.('activity')}
-            >
-              <span>Activity</span>
-              {activities?.length > 0 ? (
-                <span className="fc-sidebar-nav-badge">{activities.length}</span>
-              ) : null}
             </button>
             <button
               type="button"
@@ -2441,8 +2509,10 @@ export function ReviewSidebar({
               aria-selected={sidebarMode === 'checklist'}
               className={`fc-sidebar-nav-tab${sidebarMode === 'checklist' ? ' fc-sidebar-nav-tab-active' : ''}`}
               onClick={() => onSidebarModeChange?.('checklist')}
+              title="Checklists"
+              aria-label="Checklists"
             >
-              <span>Checklist</span>
+              <span>Checklists</span>
               {checklists?.length > 0 ? (
                 <span className="fc-sidebar-nav-badge">
                   {checklists.filter((c) => c.isCompleted).length}/{checklists.length}
@@ -2608,132 +2678,6 @@ export function ReviewSidebar({
           </div>
         ) : null}
 
-        {/* Layer Filter Bar */}
-        {sidebarMode === 'comments' && layers.length > 0 ? (
-          <div className="fc-sidebar-filter-bar fc-sidebar-layers-filter-bar">
-            <span className="fc-filter-bar-label">Layers:</span>
-            <button
-              type="button"
-              className={`fc-filter-pill${selectedLayerFilter === 'all' ? ' fc-filter-pill-active' : ''}`}
-              onClick={() => setSelectedLayerFilter('all')}
-            >
-              All ({annotations.length})
-            </button>
-            {layers.map((l) => {
-              const isSelected = selectedLayerFilter === l.id;
-              const isHidden = hiddenLayerIds.has(l.id);
-              const isLocked = lockedLayerIds.has(l.id);
-              const count = annotations.filter((a) => (a.layerId || 'default') === l.id).length;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  className={`fc-filter-pill${isSelected ? ' fc-filter-pill-active' : ''}${isHidden ? ' fc-filter-pill-hidden' : ''}`}
-                  onClick={() => setSelectedLayerFilter(isSelected ? 'all' : l.id)}
-                  title={`Filter by ${l.name}${isLocked ? ' (Locked)' : ''}${isHidden ? ' (Hidden on canvas)' : ''}`}
-                  style={{
-                    borderColor: isSelected ? (l.color || 'var(--fc-accent)') : undefined,
-                    backgroundColor: isSelected ? (l.color || 'var(--fc-accent)') : undefined,
-                    color: isSelected ? '#ffffff' : undefined,
-                  }}
-                >
-                  <span
-                    className="fc-filter-layer-dot"
-                    style={{ backgroundColor: l.color || '#6366f1' }}
-                  />
-                  <span>{l.name}</span>
-                  <span className="fc-filter-pill-count">({count})</span>
-                  {isLocked ? <span title="Layer is locked">🔒</span> : null}
-                  {isHidden ? <span title="Hidden on canvas">👁️‍🗨️</span> : null}
-                </button>
-              );
-            })}
-            {onToggleLayerManager || onOpenLayerManager ? (
-              <button
-                type="button"
-                className={`fc-layer-manager-trigger-btn${isLayerManagerOpen ? ' fc-layer-manager-trigger-active' : ''}`}
-                onClick={(e) => {
-                  if (onToggleLayerManager) {
-                    onToggleLayerManager(e.currentTarget);
-                  } else {
-                    onOpenLayerManager?.(e.currentTarget);
-                  }
-                }}
-                title={isLayerManagerOpen ? 'Close layer manager' : 'Manage layers'}
-                aria-label="Manage layers"
-                aria-expanded={isLayerManagerOpen}
-                aria-haspopup="dialog"
-              >
-                ⚙️
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* Custom Label Filter Bar */}
-        {sidebarMode === 'comments' && allBatchLabels.length > 0 ? (
-          <div className="fc-sidebar-filter-bar fc-sidebar-labels-filter-bar">
-            <span className="fc-filter-bar-label">Labels:</span>
-            <button
-              type="button"
-              className={`fc-filter-pill${selectedLabelFilter === 'all' ? ' fc-filter-pill-active' : ''}`}
-              onClick={() => setSelectedLabelFilter('all')}
-            >
-              All
-            </button>
-            {allBatchLabels.map((lbl) => {
-              const isSelected = selectedLabelFilter.toLowerCase() === lbl.toLowerCase();
-              return (
-                <button
-                  key={lbl}
-                  type="button"
-                  className={`fc-filter-pill${isSelected ? ' fc-filter-pill-active' : ''}`}
-                  onClick={() => setSelectedLabelFilter(isSelected ? 'all' : lbl)}
-                >
-                  {lbl}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {/* Phase 20A: Priority Filter Bar */}
-        {sidebarMode === 'comments' ? (
-          <div className="fc-sidebar-priority-filter-bar">
-            <span className="fc-filter-bar-label">Priority:</span>
-            <button
-              type="button"
-              className={`fc-filter-pill${selectedPriorityFilter === 'all' ? ' fc-filter-pill-active' : ''}`}
-              onClick={() => setSelectedPriorityFilter('all')}
-            >
-              All ({annotations.length})
-            </button>
-            {ANNOTATION_PRIORITIES.map((pId) => {
-              const cfg = PRIORITY_CONFIG[pId];
-              const isSelected = selectedPriorityFilter === pId;
-              const count = priorityCounts[pId] || 0;
-              return (
-                <button
-                  key={pId}
-                  type="button"
-                  className={`fc-filter-pill${isSelected ? ' fc-filter-pill-active' : ''}`}
-                  onClick={() => setSelectedPriorityFilter(isSelected ? 'all' : pId)}
-                  style={{
-                    borderColor: isSelected ? cfg.color : undefined,
-                    backgroundColor: isSelected ? cfg.color : undefined,
-                    color: isSelected ? '#ffffff' : undefined,
-                  }}
-                  title={`Filter by ${cfg.label} priority`}
-                >
-                  <span>{cfg.icon}</span>
-                  <span>{cfg.label}</span>
-                  <span className="fc-filter-pill-count">({count})</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
         {/* Phase 20A & 20B: Assignee Filter Bar */}
         {sidebarMode === 'comments' ? (
           <div className="fc-sidebar-assignee-filter-bar">
@@ -2832,18 +2776,7 @@ export function ReviewSidebar({
         ) : null}
       </div>
 
-      {sidebarMode === 'activity' ? (
-        <ActivityTimeline
-          activities={activities}
-          isLoading={activitiesLoading}
-          error={activitiesError}
-          onRetry={onRetryActivities}
-          onNavigateAnnotation={onNavigateAnnotation}
-          onNavigateImage={onNavigateImage}
-          onNavigateWhiteboard={onNavigateWhiteboard}
-          batchId={batchId}
-        />
-      ) : sidebarMode === 'references' ? (
+      {sidebarMode === 'references' ? (
         <ReferenceImagesPanel
           references={references}
           isLoading={referencesLoading}
@@ -3052,6 +2985,7 @@ export function ReviewSidebar({
               searchQuery={searchQuery.trim()}
               discussions={activeDiscussions}
               onCreateDiscussionMessage={onCreateDiscussionMessage}
+              onUpdateDiscussionStatus={onUpdateDiscussionStatus}
               onDeleteDiscussionMessage={onDeleteDiscussionMessage}
               activities={activities}
             />,

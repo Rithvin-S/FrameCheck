@@ -1,17 +1,21 @@
+/* ==========================================================================
+   FrameCheck — Collaborative Batch Whiteboard & Flowchart Workspace Styles
+   ========================================================================== */
+
 .fc-whiteboard-page {
   display: flex;
   flex-direction: column;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: var(--fc-bg-subtle, #f8fafc);
-  color: var(--fc-text-primary, #0f172a);
+  background-color: var(--fc-bg-canvas, #0C0420);
+  color: var(--fc-text-primary, #f8fafc);
 }
 
 .fc-whiteboard-header {
   height: 52px;
-  background-color: var(--fc-bg-surface, #ffffff);
-  border-bottom: 1px solid var(--fc-border, #e2e8f0);
+  background-color: var(--fc-bg-surface, #5D3C64);
+  border-bottom: 1px solid var(--fc-border, #7B4664);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,30 +34,7 @@
 .fc-wb-header-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--fc-border, #e2e8f0);
-}
-
-.fc-wb-batch-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fc-text-primary);
-  margin: 0;
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fc-wb-badge {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--fc-primary, #2563eb);
-  background-color: var(--fc-primary-soft, #eff6ff);
-  border: 1px solid var(--fc-primary-border, #bfdbfe);
-  padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  background-color: var(--fc-border, #7B4664);
 }
 
 .fc-wb-header-right {
@@ -62,14 +43,225 @@
   gap: 12px;
 }
 
+/* Review Call Header Button */
+.fc-wb-call-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: rgba(123, 70, 100, 0.45);
+  border: 1px solid var(--fc-primary, #7B4664);
+  color: var(--fc-text-primary, #ffffff);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.fc-wb-call-header-btn:hover {
+  background-color: var(--fc-primary, #7B4664);
+  box-shadow: 0 2px 8px rgba(123, 70, 100, 0.4);
+}
+
+.fc-wb-call-header-btn.is-call-active {
+  background-color: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.fc-wb-call-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+  animation: fc-pulse 1.5s infinite;
+}
+
+@keyframes fc-pulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+/* Saved Whiteboards Dropdown Switcher */
+.fc-wb-switcher-container {
+  position: relative;
+}
+
+.fc-wb-board-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--fc-border, #7B4664);
+  color: var(--fc-text-primary, #ffffff);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fc-wb-board-switcher-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--fc-primary, #7B4664);
+}
+
+.fc-wb-board-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fc-wb-dimensions-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.25);
+  color: var(--fc-color-accent-secondary, #D39180);
+}
+
+.fc-wb-switcher-caret {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+/* Switcher Dropdown Menu */
+.fc-wb-board-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  background-color: var(--fc-bg-surface, #5D3C64);
+  border: 1px solid var(--fc-border, #7B4664);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  animation: fc-menu-slide-down 0.15s ease-out;
+  overflow: hidden;
+}
+
+@keyframes fc-menu-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fc-wb-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fc-border, #7B4664);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-text-secondary, #D39180);
+}
+
+.fc-wb-boards-list {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fc-wb-board-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background-color 0.12s ease;
+}
+
+.fc-wb-board-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.fc-wb-board-item.active {
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.22));
+  border-left: 3px solid var(--fc-primary, #7B4664);
+}
+
+.fc-wb-board-item-main {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  text-align: left;
+  padding: 0;
+}
+
+.fc-wb-board-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-text-primary, #ffffff);
+}
+
+.fc-wb-board-item-dim {
+  font-size: 11px;
+  color: var(--fc-text-muted, #94a3b8);
+}
+
+.fc-wb-board-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fc-wb-action-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--fc-text-muted, #94a3b8);
+  font-size: 13px;
+  padding: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.fc-wb-action-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.fc-wb-action-icon-btn.fc-danger-icon:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Collaborators Presence Bar */
 .fc-wb-collaborators-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: var(--fc-bg-subtle, #f1f5f9);
+  background-color: rgba(255, 255, 255, 0.08);
   padding: 3px 8px 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--fc-border, #e2e8f0);
+  border: 1px solid var(--fc-border, #7B4664);
 }
 
 .fc-wb-collaborator-avatars {
@@ -93,6 +285,13 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
+.fc-presence-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #22c55e;
+}
+
 .fc-whiteboard-main {
   position: relative;
   flex: 1;
@@ -101,55 +300,20 @@
   overflow: hidden;
 }
 
-/* Empty Prompt Banner */
-.fc-wb-empty-prompt {
-  position: absolute;
-  top: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-  background-color: #ffffff;
-  border: 1px solid var(--fc-border-strong, #cbd5e1);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  pointer-events: none;
-  animation: fc-banner-fadein 0.25s ease;
-  z-index: 10;
-}
-
-.fc-wb-empty-icon {
-  font-size: 24px;
-}
-
-.fc-wb-empty-text strong {
-  display: block;
-  font-size: 13.5px;
-  color: var(--fc-text-primary);
-}
-
-.fc-wb-empty-text p {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  color: var(--fc-text-secondary);
-}
-
-/* Readonly Banner */
+/* Read-Only Notice */
 .fc-wb-readonly-banner {
   position: absolute;
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 16px;
-  background-color: var(--fc-bg-surface);
-  border: 1px solid var(--fc-border);
+  background-color: var(--fc-bg-surface, #5D3C64);
+  border: 1px solid var(--fc-border, #7B4664);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--fc-text-secondary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  color: var(--fc-text-secondary, #D39180);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   pointer-events: none;
   z-index: 10;
 }
@@ -161,10 +325,10 @@
   right: 24px;
   display: flex;
   align-items: center;
-  background-color: var(--fc-bg-surface, #ffffff);
-  border: 1px solid var(--fc-border-strong, #cbd5e1);
+  background-color: var(--fc-bg-surface, #5D3C64);
+  border: 1px solid var(--fc-border, #7B4664);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   padding: 3px 6px;
   gap: 2px;
   z-index: 30;
@@ -179,7 +343,7 @@
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--fc-text-secondary);
+  color: var(--fc-text-primary, #ffffff);
   border-radius: 50%;
   font-size: 16px;
   font-weight: 600;
@@ -188,8 +352,8 @@
 }
 
 .fc-wb-zoom-btn:hover {
-  background-color: var(--fc-bg-subtle);
-  color: var(--fc-text-primary);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .fc-wb-zoom-btn-text {
@@ -203,18 +367,244 @@
 .fc-wb-zoom-label {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--fc-text-primary);
-  padding: 0 6px;
-  min-width: 44px;
-  text-align: center;
+  padding: 0 4px;
+  color: var(--fc-text-secondary, #D39180);
 }
 
-.fc-whiteboard-state-container {
+/* Modals for Saved Whiteboards */
+.fc-wb-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(12, 4, 32, 0.75);
+  backdrop-filter: blur(4px);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: calc(100vh - 52px);
-  padding: 32px;
+  z-index: 10000;
+  padding: 16px;
+}
+
+.fc-wb-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--fc-bg-surface, #5D3C64);
+  border: 1px solid var(--fc-border, #7B4664);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  color: var(--fc-text-primary, #ffffff);
+  animation: fc-modal-zoom 0.2s ease-out;
+}
+
+.fc-wb-modal-card.fc-wb-modal-sm {
+  max-width: 420px;
+}
+
+@keyframes fc-modal-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fc-wb-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--fc-border, #7B4664);
+}
+
+.fc-wb-modal-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fc-wb-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--fc-text-muted, #94a3b8);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.fc-wb-modal-close:hover {
+  color: #ffffff;
+}
+
+.fc-wb-modal-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fc-wb-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.fc-wb-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-border, #7B4664);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  text-align: left;
+}
+
+.fc-wb-preset-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--fc-primary, #7B4664);
+}
+
+.fc-wb-preset-btn.active {
+  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.25));
+  border-color: var(--fc-color-accent-secondary, #D39180);
+  box-shadow: 0 0 0 1px var(--fc-color-accent-secondary, #D39180);
+}
+
+.fc-wb-preset-btn strong {
+  font-size: 12px;
+  color: var(--fc-text-primary, #ffffff);
+}
+
+.fc-wb-preset-btn span {
+  font-size: 11px;
+  color: var(--fc-text-muted, #94a3b8);
+}
+
+.fc-wb-custom-dim-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-dim-x {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fc-text-muted, #94a3b8);
+  margin-top: 20px;
+}
+
+.fc-wb-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Header Document Sizing & PDF Download Buttons */
+.fc-wb-header-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--fc-border, #7B4664);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--fc-text-primary, #ffffff);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.fc-wb-header-action-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--fc-primary, #7B4664);
+}
+
+.fc-wb-header-action-btn.active {
+  background-color: rgba(59, 130, 246, 0.22);
+  border-color: #3b82f6;
+  color: #60a5fa;
+}
+
+.fc-wb-header-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fc-wb-header-dim-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.25);
+  color: var(--fc-color-accent-secondary, #D39180);
+}
+
+.fc-wb-pdf-btn {
+  background-color: rgba(37, 99, 235, 0.15);
+  border-color: rgba(37, 99, 235, 0.4);
+  color: #93c5fd;
+}
+
+.fc-wb-pdf-btn:hover {
+  background-color: rgba(37, 99, 235, 0.28);
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+/* PDF Action Button inside Saved Boards Dropdown Item */
+.fc-wb-pdf-action-btn {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  background-color: rgba(37, 99, 235, 0.15) !important;
+  border: 1px solid rgba(37, 99, 235, 0.35) !important;
+  color: #93c5fd !important;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.fc-wb-pdf-action-btn:hover {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+.fc-wb-pdf-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* New Board Hint Message */
+.fc-wb-new-board-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fc-text-secondary, #cbd5e1);
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px dashed var(--fc-border, #7B4664);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.fc-wb-new-board-hint p {
+  margin: 0;
 }
 

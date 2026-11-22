@@ -46,6 +46,9 @@ import {
   clampResizedCalloutBoxPx,
   getCalloutBadgeCoordinates,
   getReviewerColor,
+  getAnnotationDisplayLabel,
+  getCorrectionStatusDotColor,
+  getCorrectionStatusLabel,
   translateAnnotationGeometry,
 } from '../services/annotationState.js';
 import './AnnotationLayer.css';
@@ -69,14 +72,15 @@ const RECT_HANDLE_POSITIONS = [
 ];
 
 function getBadgeDimensions(labelText) {
-  const halfBadgeW =
-    labelText.length >= 4
-      ? Math.max(18, labelText.length * 4 + 4)
-      : labelText.length >= 3
-        ? 14
-        : 11;
-  const halfBadgeH = 11;
-  return { halfBadgeW, halfBadgeH, width: halfBadgeW * 2, height: halfBadgeH * 2 };
+  const charWidth = 6.5;
+  const paddingX = 12;
+  const dotSpace = 16;
+  const textWidth = Math.max(16, (labelText || '').length * charWidth);
+  const badgeW = Math.max(34, Math.round(textWidth + paddingX * 2 + dotSpace));
+  const badgeH = 22;
+  const halfBadgeW = Math.round(badgeW / 2);
+  const halfBadgeH = Math.round(badgeH / 2);
+  return { halfBadgeW, halfBadgeH, width: badgeW, height: badgeH };
 }
 
 function getCircleBadgeCoordinates({ cxPx, cyPx, rPx, width, height, labelText }) {
@@ -119,6 +123,9 @@ function renderBadge({
   height,
   color,
   labelText,
+  statusDotColor = '#EF4444',
+  statusLabel = 'Newly marked',
+  annotation = null,
   marker = null,
   markerColor = '#f59e0b',
   stamp = null,
@@ -146,6 +153,16 @@ function renderBadge({
   const stampInfo = stamp ? stampConfig[stamp] : null;
   const effectiveStampColor = stampColor || stampInfo?.color || '#ef4444';
 
+  const dotColor = annotation ? getCorrectionStatusDotColor(annotation) : statusDotColor;
+  const dotLabel = annotation ? getCorrectionStatusLabel(annotation) : statusLabel;
+
+  const textW = Math.round((labelText || '').length * 6.5);
+  const gap = 6;
+  const dotRadius = 3.5;
+  const totalInnerW = textW + gap + dotRadius * 2;
+  const startX = x - Math.round(totalInnerW / 2);
+  const dotX = startX + textW + gap + dotRadius;
+
   return (
     <g
       className={isEditable ? 'fc-ann-badge-group' : 'fc-ann-badge-group fc-ann-badge-readonly'}
@@ -164,14 +181,27 @@ function renderBadge({
         vectorEffect="non-scaling-stroke"
       />
       <text
-        x={x}
+        x={startX}
         y={y}
-        textAnchor="middle"
+        textAnchor="start"
         dominantBaseline="central"
         className="fc-ann-badge-text"
       >
         {labelText}
       </text>
+
+      {/* Correction Status Dot */}
+      <circle
+        cx={dotX}
+        cy={y}
+        r={dotRadius}
+        fill={dotColor}
+        stroke="#ffffff"
+        strokeWidth={1.25}
+        vectorEffect="non-scaling-stroke"
+      >
+        <title>{dotLabel}</title>
+      </circle>
 
       {/* Visual Marker Tag */}
       {markerGlyph && !stampInfo ? (
@@ -1101,7 +1131,10 @@ function CalloutAnnotationItem({
     boxHeightPx: px.boxHeightPx,
   });
 
-  const labelText = String(annotation.displayNumber);
+  const labelText = getAnnotationDisplayLabel(annotation);
+  const creatorColor = getReviewerColor(annotation.createdBy || annotation.created_by) || annotation.color;
+  const statusDotColor = getCorrectionStatusDotColor(annotation);
+  const statusLabel = getCorrectionStatusLabel(annotation);
 
   const handleBlur = () => {
     const existing = annotation.geometry?.calloutText ?? '';
@@ -1170,7 +1203,7 @@ function CalloutAnnotationItem({
         y1={connector.attachYPx}
         x2={connector.pointerXPx}
         y2={connector.pointerYPx}
-        stroke={annotation.style?.strokeColor || annotation.color}
+        stroke={creatorColor}
         strokeWidth={annotation.style?.strokeWidth || (isSelected ? 3 : 2.5)}
         strokeOpacity={annotation.style?.strokeOpacity ?? 1.0}
         strokeDasharray={
@@ -1186,8 +1219,8 @@ function CalloutAnnotationItem({
       />
       <polygon
         points={connector.arrowhead.polygonString}
-        fill={annotation.style?.strokeColor || annotation.color}
-        stroke={annotation.style?.strokeColor || annotation.color}
+        fill={creatorColor}
+        stroke={creatorColor}
         strokeWidth={1}
         fillOpacity={annotation.style?.strokeOpacity ?? 1.0}
         pointerEvents="none"
@@ -1199,7 +1232,7 @@ function CalloutAnnotationItem({
         cx={px.pointerXPx}
         cy={px.pointerYPx}
         r={3.5}
-        fill={annotation.style?.strokeColor || annotation.color}
+        fill={creatorColor}
         stroke="#ffffff"
         strokeWidth={1.5}
         pointerEvents="none"
@@ -1236,10 +1269,10 @@ function CalloutAnnotationItem({
         <div
           className={`fc-callout-box ${isSelected ? 'fc-callout-box-selected' : ''}`}
           style={{
-            '--callout-border-color': annotation.style?.strokeColor || annotation.color,
-            '--callout-header-bg': `${annotation.style?.strokeColor || annotation.color}15`,
-            '--callout-chip-color': annotation.style?.strokeColor || annotation.color,
-            ...(annotation.style?.fillEnabled ? { backgroundColor: annotation.style.fillColor || '#ffffff' } : {}),
+            '--callout-border-color': creatorColor,
+            '--callout-header-bg': `${creatorColor}15`,
+            '--callout-chip-color': creatorColor,
+            ...(annotation.style?.fillEnabled ? { backgroundColor: creatorColor } : {}),
             ...(selectors && selectors.length > 0
               ? { boxShadow: `0 0 0 2px ${selectors[0].color}` }
               : {}),
@@ -1260,8 +1293,22 @@ function CalloutAnnotationItem({
                 : (event) => onMoveStart(event, annotation, 'callout')
             }
           >
-            <span className="fc-callout-badge-chip">
+            <span className="fc-callout-badge-chip" style={{ backgroundColor: creatorColor }}>
               #{labelText}
+              <span
+                className="fc-ann-status-dot-chip"
+                style={{
+                  display: 'inline-block',
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  backgroundColor: statusDotColor,
+                  border: '1px solid #ffffff',
+                  marginLeft: '6px',
+                  verticalAlign: 'middle',
+                }}
+                title={statusLabel}
+              />
             </span>
             {annotation.style?.marker ? (
               <span
@@ -3250,7 +3297,20 @@ export function AnnotationLayer({
       aria-label="Image annotations overlay"
     >
       {hasValidBox
-        ? openAnnotations.map((ann) => {
+        ? openAnnotations.map((rawAnn) => {
+          const creatorColor = getReviewerColor(rawAnn.createdBy || rawAnn.created_by) || rawAnn.color;
+          const labelText = getAnnotationDisplayLabel(rawAnn);
+          const statusDotColor = getCorrectionStatusDotColor(rawAnn);
+          const statusLabel = getCorrectionStatusLabel(rawAnn);
+          const ann = {
+            ...rawAnn,
+            color: creatorColor,
+            style: {
+              ...(rawAnn.style || {}),
+              strokeColor: creatorColor,
+              ...(rawAnn.style?.fillEnabled ? { fillColor: creatorColor } : {}),
+            },
+          };
           const isSelected = effectiveSelectedIds.includes(ann.id);
           const isPrimarySelected = ann.id === effectiveSelectedId || (effectiveSelectedIds.length > 0 && effectiveSelectedIds[0] === ann.id);
           const isEditable = isEditableAnnotation(ann);
@@ -3260,7 +3320,6 @@ export function AnnotationLayer({
             gesture &&
             (gesture.type === 'move' || gesture.type === 'resize') &&
             gesture.annotationId === ann.id;
-          const labelText = String(ann.displayNumber);
           const isCoSelectedMoveTarget = Boolean(
             gesture?.isMulti &&
             gesture.multiTargets?.some((t) => t.id === ann.id)

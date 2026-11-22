@@ -4,6 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FrameCheck — Collaborative Image Review</title>
+    <!-- Instant Pre-Mount Theme & Palette Hydration to prevent visual flash (FOUC) -->
+    <script>
+      (function () {
+        try {
+          var activeKey = 'fc_active_global_theme';
+          var raw = localStorage.getItem(activeKey);
+          if (raw) {
+            var theme = JSON.parse(raw);
+            if (theme && theme.colors) {
+              var c = theme.colors;
+              var root = document.documentElement;
+              root.style.setProperty('--fc-color-bg', c.background);
+              root.style.setProperty('--fc-color-primary', c.primary);
+              root.style.setProperty('--fc-color-secondary', c.secondary);
+              root.style.setProperty('--fc-color-accent', c.accent);
+              root.style.setProperty('--fc-color-accent-secondary', c.accentSecondary);
+              root.style.setProperty('--fc-color-foreground', c.foreground);
+              root.style.setProperty('--fc-bg-app', c.background);
+              root.style.setProperty('--fc-bg-canvas', c.background);
+              root.style.setProperty('--fc-bg-surface', c.secondary);
+              root.style.setProperty('--fc-bg-elevated', c.secondary);
+              root.style.setProperty('--fc-primary', c.primary);
+              root.style.setProperty('--fc-primary-hover', c.accent);
+              root.style.setProperty('--fc-accent', c.accent);
+              root.style.setProperty('--fc-accent-hover', c.accent);
+              root.style.setProperty('--fc-highlight', c.accent);
+              root.style.setProperty('--fc-text-primary', c.foreground);
+            }
+          }
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.classList.add('dark-theme');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

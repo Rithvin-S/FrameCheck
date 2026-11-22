@@ -1,6 +1,25 @@
 import { STORAGE_BUCKET } from './imageUploadService.js';
 import { supabase } from './supabaseClient.js';
-import { calculateArrowheadPoints, calculateCalloutConnector } from './annotationState.js';
+import {
+  calculateArrowheadPoints,
+  calculateCalloutConnector,
+  getReviewerColor,
+  getAnnotationDisplayLabel,
+  getCorrectionStatusDotColor,
+} from './annotationState.js';
+
+function hexToRgb(hex, fallback = [37, 99, 235]) {
+  if (!hex || typeof hex !== 'string') return fallback;
+  const clean = hex.replace('#', '');
+  if (clean.length === 6) {
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+  return fallback;
+}
 
 export const PDF_LAYOUT = {
   pageWidth: 210,
@@ -271,14 +290,17 @@ function drawCanvasRoundedRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-function drawCanvasBadge(ctx, x, y, labelText, color, isResolved, baseScale = 1, marker = null, markerColor = null) {
+function drawCanvasBadge(ctx, x, y, labelText, color, isResolved, baseScale = 1, marker = null, markerColor = null, statusDotColor = null) {
   const fontSize = Math.max(10, Math.round(11 * baseScale));
   ctx.save();
   ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   const textMetrics = ctx.measureText(labelText);
   const textW = textMetrics.width;
-  const paddingX = Math.max(5, Math.round(5 * baseScale));
-  const badgeW = Math.max(fontSize * 1.6, textW + paddingX * 2);
+  const dotR = Math.max(3, Math.round(3.5 * baseScale));
+  const dotGap = Math.max(4, Math.round(5 * baseScale));
+  const paddingX = Math.max(6, Math.round(6 * baseScale));
+  const contentW = textW + (statusDotColor ? dotGap + dotR * 2 : 0);
+  const badgeW = Math.max(fontSize * 1.6, contentW + paddingX * 2);
   const badgeH = Math.max(fontSize * 1.5, Math.round(18 * baseScale));
   const radius = Math.round(badgeH / 2);
 
@@ -292,10 +314,22 @@ function drawCanvasBadge(ctx, x, y, labelText, color, isResolved, baseScale = 1,
   ctx.lineWidth = Math.max(1.5, Math.round(1.5 * baseScale));
   ctx.stroke();
 
+  const startX = x - contentW / 2;
   ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(labelText, x, y);
+  ctx.fillText(labelText, startX, y);
+
+  if (statusDotColor) {
+    const dotX = startX + textW + dotGap + dotR;
+    ctx.beginPath();
+    ctx.arc(dotX, y, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = statusDotColor;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1, Math.round(1 * baseScale));
+    ctx.stroke();
+  }
 
   if (marker) {
     const markerGlyphs = {
@@ -359,11 +393,13 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
   for (const ann of annotations) {
     const isResolved = ann.status === 'resolved';
-    const color = ann.color || '#2563eb';
-    const labelText = `#${ann.annotationNumber}`;
+    const creatorColor = getReviewerColor(ann.createdBy || ann.created_by) || ann.color || '#2563eb';
+    const color = creatorColor;
+    const labelText = getAnnotationDisplayLabel(ann);
+    const statusDotColor = getCorrectionStatusDotColor(ann);
     const type = ann.type || (ann.geometry?.type ? ann.geometry.type : 'circle');
     const style = ann.style || {};
-    const strokeColor = style.strokeColor || color;
+    const strokeColor = creatorColor;
 
     const strokeW = style.strokeWidth
       ? Math.max(1, Math.round(style.strokeWidth * baseScale))
@@ -372,7 +408,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
     const strokeOpacity = typeof style.strokeOpacity === 'number' ? style.strokeOpacity : 1;
     const lineStyle = style.lineStyle || 'solid';
     const fillEnabled = Boolean(style.fillEnabled);
-    const fillColor = style.fillColor || color;
+    const fillColor = creatorColor;
     const fillOpacity = typeof style.fillOpacity === 'number' ? style.fillOpacity : 0.2;
     const arrowHead = style.arrowHead || 'filled';
     const marker = style.marker || null;
@@ -468,7 +504,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = cx - r * Math.SQRT1_2;
       const badgeY = cy - r * Math.SQRT1_2;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'arrow') {
       const geom = ann.geometry?.arrow ?? ann.geometry;
       if (!geom || geom.startX === undefined || geom.endX === undefined) continue;
@@ -583,7 +619,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = sx;
       const badgeY = sy - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'rectangle') {
       const geom = ann.geometry?.rectangle ?? ann.geometry;
       if (!geom || geom.x === undefined || geom.width === undefined) continue;
@@ -615,7 +651,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = rx;
       const badgeY = ry - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'pencil') {
       const geom = ann.geometry?.pencil ?? ann.geometry;
       const points = geom?.points;
@@ -671,7 +707,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = pts[0][0];
       const badgeY = pts[0][1] - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'callout') {
       const geom = ann.geometry?.callout ?? ann.geometry;
       if (!geom || geom.pointerX === undefined || geom.boxX === undefined) continue;
@@ -839,7 +875,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = sx;
       const badgeY = sy - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'highlighter') {
       const geom = ann.geometry?.highlighter ?? ann.geometry;
       const points = geom?.points;
@@ -870,7 +906,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = pts[0][0];
       const badgeY = pts[0][1] - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'polygon') {
       const geom = ann.geometry?.polygon ?? ann.geometry;
       const points = geom?.points;
@@ -913,7 +949,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = pts[0][0];
       const badgeY = pts[0][1] - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'cloud') {
       const geom = ann.geometry?.cloud ?? ann.geometry;
       if (!geom || geom.x === undefined || geom.width === undefined) continue;
@@ -948,7 +984,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = rx;
       const badgeY = ry - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'textbox') {
       const geom = ann.geometry?.textbox ?? ann.geometry;
       if (!geom || geom.x === undefined || geom.width === undefined) continue;
@@ -998,7 +1034,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = rx;
       const badgeY = ry - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     } else if (type === 'blur') {
       const geom = ann.geometry?.blur ?? ann.geometry;
       if (!geom || geom.x === undefined || geom.width === undefined) continue;
@@ -1036,7 +1072,7 @@ export function drawAnnotationsOnCanvas(ctx, annotations, {
 
       const badgeX = rx;
       const badgeY = ry - 14 * baseScale;
-      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor);
+      drawCanvasBadge(ctx, badgeX, badgeY, labelText, color, isResolved, baseScale, marker, markerColor, statusDotColor);
     }
   }
 
@@ -1519,7 +1555,9 @@ function drawAnnotationHeaderRow(doc, ann, metaInfo, x, y) {
   const badgeW = Math.max(11, doc.getTextWidth(badgeText) + 6);
 
   // 1. Badge
-  doc.setFillColor(...PDF_COLORS.accent);
+  const creatorColor = getReviewerColor(ann.createdBy || ann.created_by) || ann.color;
+  const badgeRgb = hexToRgb(creatorColor);
+  doc.setFillColor(...badgeRgb);
   doc.roundedRect(x, y - 4, badgeW, 5.5, 1.5, 1.5, 'F');
   doc.setTextColor(...PDF_COLORS.white);
   doc.text(badgeText, x + badgeW / 2, y, { align: 'center' });

@@ -90,9 +90,9 @@
   letter-spacing: 0.04em;
   padding: 1.5px 8px;
   border-radius: 999px;
-  background-color: var(--fc-primary-subtle, #eff6ff);
-  color: var(--fc-primary, #2563eb);
-  border: 1px solid var(--fc-primary-border, #bfdbfe);
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  border: 1px solid var(--fc-primary-border, rgba(255, 255, 255, 0.2));
 }
 
 .fc-onboarding-close-btn {
@@ -127,12 +127,12 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
-  color: var(--fc-primary, #3b82f6);
+  background: linear-gradient(135deg, rgba(123, 70, 100, 0.15), rgba(186, 110, 143, 0.15));
+  color: var(--fc-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(159, 100, 150, 0.3);
   flex-shrink: 0;
 }
 
@@ -209,7 +209,7 @@
 .fc-onboarding-dot.is-active {
   width: 20px;
   border-radius: 999px;
-  background-color: var(--fc-primary, #3b82f6);
+  background-color: var(--fc-primary);
 }
 
 /* Footer */

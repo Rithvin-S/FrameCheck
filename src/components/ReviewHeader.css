@@ -7,22 +7,37 @@
    ========================================================================== */
 
 .fc-review-header {
-  height: 44px;
   min-height: 44px;
+  height: auto;
   background-color: var(--fc-bg-surface);
   border-bottom: 1px solid var(--fc-border);
-  padding: 0 14px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 6px;
   width: 100%;
+  max-width: 100vw;
   box-sizing: border-box;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   user-select: none;
   position: relative;
   z-index: 10;
   overflow: visible;
+  scrollbar-width: none;
+}
+
+.fc-review-header::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle vertical dividers between logical header sections */
+.fc-header-section-divider {
+  width: 1px;
+  height: 18px;
+  background-color: var(--fc-border);
+  flex-shrink: 0;
+  margin: 0 1px;
 }
 
 /* ==========================================================================
@@ -32,8 +47,8 @@
 .fc-review-identity-group {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
+  gap: 5px;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -227,14 +242,15 @@
    Dedicated, non-collapsing layout boundary
    ========================================================================== */
 
-.fc-review-context-group {
+.fc-review-context-group,
+.fc-review-collab-group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  justify-content: center;
-  margin: 0 auto;
-  padding: 0 8px;
+  gap: 4px;
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
 }
 
 .fc-position-pill {
@@ -412,10 +428,11 @@
 .fc-review-actions-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex: 0 1 auto;
   min-width: 0;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  margin: 0;
 }
 
 /* Figma-Style Multiplayer Collaborator Presence */
@@ -424,7 +441,7 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  margin-right: 8px;
+  margin: 0;
 }
 
 .fc-collab-trigger-btn {
@@ -544,9 +561,14 @@
 }
 
 [data-theme='dark'] .fc-collab-popover {
-  background-color: #1e293b;
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: var(--fc-bg-elevated);
+  border-color: var(--fc-border);
   box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .fc-collab-popover-header {
+  background-color: var(--fc-bg-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @keyframes fc-popover-in {
@@ -739,7 +761,7 @@
   background-color: var(--fc-bg-subtle);
   border: 1px solid var(--fc-border);
   flex-shrink: 0;
-  margin-left: 8px;
+  margin: 0;
 }
 
 .fc-header-action-btn {
@@ -770,18 +792,42 @@
   text-decoration: none;
 }
 
-/* Primary Highlight on Key Outcome: Export Image */
-.fc-header-export-btn {
-  background-color: var(--fc-bg-surface);
-  color: var(--fc-accent);
-  font-weight: 600;
-  border-color: var(--fc-accent-border);
+/* Phase 1: Review Call Action Button */
+.fc-header-call-btn {
+  color: var(--fc-text-secondary);
 }
 
-.fc-header-export-btn:hover {
-  background-color: var(--fc-accent);
-  color: #ffffff;
-  border-color: var(--fc-accent);
+.fc-header-call-btn.is-active-call {
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-highlight);
+  border-color: var(--fc-highlight);
+  font-weight: 600;
+}
+
+.fc-header-call-btn.is-active-call:hover {
+  background-color: var(--fc-primary-soft);
+  border-color: var(--fc-accent-hover);
+  color: var(--fc-highlight);
+}
+
+.fc-call-header-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--fc-highlight);
+  box-shadow: 0 0 6px var(--fc-highlight);
+  animation: fc-call-dot-pulse 1.6s infinite ease-in-out;
+}
+
+@keyframes fc-call-dot-pulse {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
 }
 
 .fc-shortcut-kbd {
@@ -798,12 +844,14 @@
   margin-left: 2px;
 }
 
-/* Secondary Utilities Cluster */
-.fc-header-util-cluster {
+/* Secondary Utilities Cluster & User Identity */
+.fc-header-util-cluster,
+.fc-review-user-group {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  margin-left: auto;
 }
 
 .fc-header-util-btn {
@@ -906,6 +954,9 @@
 }
 
 .fc-signout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 28px;
   padding: 0 8px;
   font-size: 11px;
@@ -918,6 +969,10 @@
   flex-shrink: 0;
   box-sizing: border-box;
   transition: all 140ms ease;
+}
+
+.fc-signout-icon {
+  flex-shrink: 0;
 }
 
 .fc-signout-btn:hover:not(:disabled) {
@@ -1007,73 +1062,145 @@
 }
 
 /* ==========================================================================
-   Responsive Adaptations
+   Responsive Adaptations & Graceful Fluid Collapse
+   Guarantees zero horizontal overflow and zero scrollbar at any viewport width
    ========================================================================== */
 
-@media (max-width: 1480px) {
+/* Level 1: ≤ 1380px — Collapse secondary utilities (Preferences, Guide) & user role badge */
+@media (max-width: 1380px) {
   .fc-review-header {
-    gap: 14px;
-    padding: 0 12px;
+    gap: 5px;
+    padding: 0 10px;
   }
 
-  .fc-review-identity-group {
-    flex: 0 0 auto;
-  }
-
-  /* Make secondary utilities icon-only to protect center review context */
   .fc-util-text {
     display: none;
   }
 
   .fc-header-util-btn {
     width: 28px;
+    height: 28px;
     padding: 0;
     justify-content: center;
-  }
-}
-
-@media (max-width: 1340px) {
-  .fc-review-header {
-    gap: 14px;
-  }
-
-  .fc-review-identity-group {
-    flex: 0 0 auto;
-  }
-
-  /* Collapse Present button text to icon-only */
-  .fc-action-btn-present .fc-action-text {
-    display: none;
-  }
-
-  .fc-action-btn-present {
-    padding: 0 6px;
-  }
-
-  .fc-workspace-tab {
-    padding: 0 6px;
-  }
-}
-
-@media (max-width: 1180px) {
-  .fc-review-identity-group {
-    flex: 0 0 auto;
-  }
-
-  /* Collapse workspace switcher text to icons only on compact viewports */
-  .fc-workspace-tab span {
-    display: none;
-  }
-
-  .fc-workspace-tab {
-    padding: 0 5px;
   }
 
   .fc-review-header .fc-role-badge {
     display: none;
   }
+}
+
+/* Level 2: ≤ 1250px — Collapse actions (Present, Export, Call), Back label, shorten layout */
+@media (max-width: 1250px) {
+  .fc-action-text {
+    display: none;
+  }
+
+  .fc-header-action-btn {
+    padding: 0 6px;
+    height: 26px;
+  }
+
+  .fc-review-back-link span,
+  .fc-back-text {
+    display: none;
+  }
+
+  .fc-review-back-link {
+    padding: 0 6px;
+  }
+
+  .fc-layout-trigger-label {
+    max-width: 50px;
+  }
+
+  .fc-workspace-tab span {
+    display: none;
+  }
+
+  .fc-workspace-tab {
+    padding: 0 6px;
+  }
+}
+
+/* Level 3: ≤ 1100px — Collapse Collaborators label, user name, and brand name */
+@media (max-width: 1100px) {
+  .fc-collab-btn-label {
+    display: none;
+  }
+
+  .fc-collab-trigger-btn {
+    padding: 0 6px;
+  }
 
   .fc-review-header .fc-user-name {
-    max-width: 65px;
+    display: none;
+  }
+
+  .fc-review-header .fc-user-identity {
+    padding: 2px;
+  }
+
+  .fc-brand-name {
+    display: none;
+  }
+
+  .fc-review-crumb-sep {
+    display: none;
+  }
+}
+
+/* Level 4: ≤ 920px — Collapse status text, layout menu label, dividers, sign out text */
+@media (max-width: 920px) {
+  .fc-status-text {
+    display: none;
+  }
+
+  .fc-review-status-badge {
+    padding: 0 6px;
+    min-width: 18px;
+    justify-content: center;
+  }
+
+  .fc-layout-trigger-label {
+    display: none;
+  }
+
+  .fc-layout-menu-trigger {
+    padding: 0 5px;
+  }
+
+  .fc-signout-text {
+    display: none;
+  }
+
+  .fc-signout-btn {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .fc-header-section-divider {
+    display: none;
+  }
+
+  .fc-review-header {
+    gap: 4px;
+    padding: 0 8px;
+  }
+}
+
+/* Level 5: ≤ 640px — Clean wrap for ultra-narrow viewport or extreme browser zoom */
+@media (max-width: 640px) {
+  .fc-review-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 44px;
+    padding: 4px 8px;
+    gap: 4px 6px;
+  }
+
+  .fc-header-util-cluster,
+  .fc-review-user-group {
+    margin-left: auto;
   }
 }
