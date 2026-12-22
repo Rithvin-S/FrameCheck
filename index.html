@@ -4,16 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FrameCheck — Collaborative Image Review</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <!-- Instant Pre-Mount Theme & Palette Hydration to prevent visual flash (FOUC) -->
     <script>
       (function () {
         try {
+          var mode = localStorage.getItem('fc_appearance_mode') || 'dark';
+          var resolved =
+            mode === 'light' || mode === 'dark'
+              ? mode
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+
           var activeKey = 'fc_active_global_theme';
           var raw = localStorage.getItem(activeKey);
           if (raw) {
             var theme = JSON.parse(raw);
             if (theme && theme.colors) {
-              var c = theme.colors;
+              var c = theme.colors[resolved] || theme.colors;
               var root = document.documentElement;
               root.style.setProperty('--fc-color-bg', c.background);
               root.style.setProperty('--fc-color-primary', c.primary);
@@ -27,14 +41,14 @@
               root.style.setProperty('--fc-bg-elevated', c.secondary);
               root.style.setProperty('--fc-primary', c.primary);
               root.style.setProperty('--fc-primary-hover', c.accent);
-              root.style.setProperty('--fc-accent', c.accent);
+              root.style.setProperty('--fc-accent', c.primary);
               root.style.setProperty('--fc-accent-hover', c.accent);
-              root.style.setProperty('--fc-highlight', c.accent);
+              root.style.setProperty('--fc-highlight', c.accentSecondary || c.accent);
               root.style.setProperty('--fc-text-primary', c.foreground);
             }
           }
-          document.documentElement.setAttribute('data-theme', 'dark');
-          document.documentElement.classList.add('dark-theme');
+          document.documentElement.setAttribute('data-theme', resolved);
+          document.documentElement.classList.add(resolved + '-theme');
         } catch (e) {}
       })();
     </script>

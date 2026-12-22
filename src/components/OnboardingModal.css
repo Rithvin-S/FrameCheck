@@ -127,12 +127,12 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(123, 70, 100, 0.15), rgba(186, 110, 143, 0.15));
+  background-color: var(--fc-primary-soft);
   color: var(--fc-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(159, 100, 150, 0.3);
+  border: 1px solid var(--fc-primary-border);
   flex-shrink: 0;
 }
 

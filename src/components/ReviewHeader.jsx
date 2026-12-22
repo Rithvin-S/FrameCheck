@@ -54,11 +54,20 @@ export function ReviewHeader({
   onOpenOnboarding = null,
   activeCall = null,
   onOpenReviewCall = null,
+  activeSidebarMode = 'comments',
+  onOpenActivity = null,
+  onOpenVersionHistory = null,
 }) {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const [isMomOpen, setIsMomOpen] = useState(false);
+
+  // Overflow (⋮) menu popover state
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [moreCoords, setMoreCoords] = useState(null);
+  const moreBtnRef = useRef(null);
+  const morePopoverRef = useRef(null);
 
   // Collaborator presence popover state
   const [isCollabOpen, setIsCollabOpen] = useState(false);
@@ -127,6 +136,50 @@ export function ReviewHeader({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isCollabOpen]);
+
+  const updateMoreCoords = useCallback(() => {
+    if (!moreBtnRef.current) return;
+    const coords = calculatePopoverCoords(moreBtnRef.current, {
+      preferredWidth: 270,
+      estimatedHeight: 360,
+      maxLimitHeight: 480,
+      margin: 12,
+      gap: 8,
+      align: 'right',
+    });
+    setMoreCoords(coords);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (isMoreOpen) {
+      updateMoreCoords();
+    }
+  }, [isMoreOpen, updateMoreCoords]);
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleUpdate = () => updateMoreCoords();
+    const handlePointerDown = (e) => {
+      const insideBtn = moreBtnRef.current && moreBtnRef.current.contains(e.target);
+      const insidePop = morePopoverRef.current && morePopoverRef.current.contains(e.target);
+      if (!insideBtn && !insidePop) {
+        setIsMoreOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMoreOpen(false);
+    };
+    window.addEventListener('resize', handleUpdate);
+    window.addEventListener('scroll', handleUpdate, true);
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('resize', handleUpdate);
+      window.removeEventListener('scroll', handleUpdate, true);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMoreOpen, updateMoreCoords]);
 
   const handleToggleCollab = useCallback(() => {
     if (!isCollabOpen) {
@@ -223,6 +276,12 @@ export function ReviewHeader({
           <span className="fc-back-text">Back to Batch</span>
         </Link>
 
+        {batchName ? (
+          <span className="fc-review-batch-name" title={batchName}>
+            {batchName}
+          </span>
+        ) : null}
+
         {batchReviewStatus && REVIEW_STATUS_LABELS[batchReviewStatus] ? (
           <span
             className={`fc-review-status-badge fc-review-status-${batchReviewStatus}`}
@@ -232,90 +291,94 @@ export function ReviewHeader({
             <span className="fc-status-text">{REVIEW_STATUS_LABELS[batchReviewStatus]}</span>
           </span>
         ) : null}
-
-        {batchId ? (
-          <nav className="fc-workspace-nav-switcher" aria-label="Batch workspaces">
-            <span
-              className="fc-workspace-tab fc-workspace-tab-active"
-              aria-current="page"
-              title="Currently viewing Review Workspace"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="2" y="2" width="12" height="12" rx="2" />
-                <circle cx="5.5" cy="5.5" r="1.5" />
-                <path d="M14 11l-3.5-3.5-5 5" />
-              </svg>
-              <span>Review</span>
-            </span>
-            <Link
-              to={`/batches/${batchId}/whiteboard`}
-              className="fc-workspace-tab fc-workspace-tab-link"
-              title="Switch to Collaborative Whiteboard"
-              aria-label="Collaborative Whiteboard"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="2" y="2" width="12" height="10" rx="1.5" />
-                <line x1="2" y1="14" x2="14" y2="14" />
-              </svg>
-              <span>Whiteboard</span>
-            </Link>
-          </nav>
-        ) : null}
       </div>
 
-      <div className="fc-header-section-divider" aria-hidden="true" />
-
-      {/* 2. Collaboration Controls */}
-      <div className="fc-review-context-group fc-review-collab-group">
-        <div className="fc-collab-presence-container">
+      {/* 2. Center Top Navigation Tabs (Review, Whiteboard, Collaborators, Activity, Version History) */}
+      {batchId ? (
+        <nav className="fc-workspace-nav-switcher" aria-label="Workspace navigation">
+          <span
+            className={`fc-workspace-tab${activeSidebarMode !== 'activity' ? ' fc-workspace-tab-active' : ' fc-workspace-tab-link'}`}
+            aria-current={activeSidebarMode !== 'activity' ? 'page' : undefined}
+            title="Review Workspace"
+          >
+            <span>Review</span>
+          </span>
+          <Link
+            to={`/batches/${batchId}/whiteboard`}
+            className="fc-workspace-tab fc-workspace-tab-link"
+            title="Switch to Collaborative Whiteboard"
+            aria-label="Collaborative Whiteboard"
+          >
+            <span>Whiteboard</span>
+          </Link>
           <button
             ref={collabBtnRef}
             type="button"
+            className={`fc-workspace-tab fc-workspace-tab-btn${isCollabOpen ? ' fc-workspace-tab-active' : ' fc-workspace-tab-link'}`}
+            onClick={handleToggleCollab}
+            aria-expanded={isCollabOpen}
+            aria-haspopup="dialog"
+            title={`Active Collaborators (${activeReviewers?.length || 1})`}
+          >
+            <span>Collaborators ({activeReviewers?.length > 0 ? activeReviewers.length : 1})</span>
+          </button>
+          {onOpenActivity ? (
+            <button
+              type="button"
+              className={`fc-workspace-tab fc-workspace-tab-btn${activeSidebarMode === 'activity' ? ' fc-workspace-tab-active' : ' fc-workspace-tab-link'}`}
+              onClick={onOpenActivity}
+              title="Open Activity Feed"
+            >
+              <span>Activity</span>
+            </button>
+          ) : null}
+          {onOpenVersionHistory ? (
+            <button
+              type="button"
+              className="fc-workspace-tab fc-workspace-tab-btn fc-workspace-tab-link"
+              onClick={onOpenVersionHistory}
+              title="Open Version History"
+            >
+              <span>Version History</span>
+            </button>
+          ) : null}
+        </nav>
+      ) : null}
+
+      {/* 3. Right Presence + Review Call Button Alone + Compact Menu */}
+      <div className="fc-review-actions-group fc-review-right-solo">
+        <div className="fc-collab-presence-container">
+          <button
+            type="button"
             className={`fc-collab-trigger-btn${isCollabOpen ? ' fc-collab-trigger-active' : ''}`}
             onClick={handleToggleCollab}
-            title={`Active Collaborators (${activeReviewers?.length || 1}): ${activeReviewersSummary}. Click to view details.`}
-            aria-label={`Collaborators: ${activeReviewers?.length || 1} active. Click to view list and follow reviewers.`}
+            title={`Active Collaborators (${activeReviewers?.length || 1}): ${activeReviewersSummary || 'Live'}. Click to view details.`}
+            aria-label={`Live collaborators: ${activeReviewers?.length || 1} active`}
             aria-expanded={isCollabOpen}
             aria-haspopup="dialog"
           >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M11 14v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 3 12.5V14" />
-              <circle cx="7" cy="5" r="2.5" />
-              <path d="M14 14v-1.5a2.5 2.5 0 0 0-1.8-2.4" />
-              <path d="M10.5 2.6a2.5 2.5 0 0 1 0 4.8" />
-            </svg>
-            <span className="fc-collab-btn-label">Collaborators</span>
-            <span className="fc-collab-btn-count">({activeReviewers?.length > 0 ? activeReviewers.length : 1})</span>
+            {activeReviewers && activeReviewers.length > 0 ? (
+              <span className="fc-collab-avatar-stack" aria-hidden="true">
+                {activeReviewers.slice(0, 2).map((r) => (
+                  <span
+                    key={r.userId || r.displayName}
+                    className="fc-collab-avatar"
+                    style={{ backgroundColor: r.color || '#6366F1' }}
+                  >
+                    {(r.displayName || 'R').slice(0, 1).toUpperCase()}
+                  </span>
+                ))}
+                {activeReviewers.length > 2 ? (
+                  <span className="fc-collab-avatar fc-collab-avatar-more">
+                    +{activeReviewers.length - 2}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+            <span className="fc-collab-live-pill">
+              <span className="fc-collab-live-dot" aria-hidden="true" />
+              <span className="fc-collab-btn-label">Live</span>
+            </span>
           </button>
 
           {isCollabOpen && typeof document !== 'undefined' && document.body
@@ -350,7 +413,7 @@ export function ReviewHeader({
                   <div className="fc-collab-popover-list" role="list">
                     {(activeReviewers && activeReviewers.length > 0
                       ? activeReviewers
-                      : [{ userId: currentUserId || 'self', displayName: 'You', color: '#6366f1' }]
+                      : [{ userId: currentUserId || 'self', displayName: 'You', color: '#4F46E5' }]
                     ).map((r) => {
                       const isSelf = r.userId === currentUserId || r.userId === 'self';
                       const isFollowed = r.userId === followingUserId;
@@ -430,22 +493,23 @@ export function ReviewHeader({
               )
             : null}
         </div>
-      </div>
 
-      <div className="fc-header-section-divider" aria-hidden="true" />
-
-      {/* 3. Workspace Actions */}
-      <div className="fc-review-actions-group">
-        {/* Primary review actions cluster */}
-        <div className="fc-header-action-cluster" role="group" aria-label="Review workspace tools">
-          {onTogglePresentationMode ? (
-            <button
-              type="button"
-              className="fc-header-action-btn fc-header-present-btn fc-action-btn-present"
-              onClick={onTogglePresentationMode}
-              title="Start Presentation Mode (Clean showcase view)"
-              aria-label="Presentation Mode"
-            >
+        {/* Review Call Button Alone in Top Bar */}
+        {canReview && onOpenReviewCall ? (
+          <button
+            type="button"
+            className={`fc-btn fc-btn-primary fc-btn-sm fc-header-call-btn-solo ${activeCall ? 'is-active-call' : ''}`}
+            onClick={onOpenReviewCall}
+            title={
+              activeCall
+                ? `Join active Review Call (${activeCall.participantCount || 1} participant${(activeCall.participantCount || 1) > 1 ? 's' : ''})`
+                : 'Start a Review Call with other reviewers'
+            }
+            aria-label={activeCall ? 'Join Review Call' : 'Review Call'}
+          >
+            {activeCall ? (
+              <span className="fc-call-header-dot" aria-hidden="true" />
+            ) : (
               <svg
                 width="13"
                 height="13"
@@ -457,205 +521,166 @@ export function ReviewHeader({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
               </svg>
-              <span className="fc-action-text">Present</span>
-            </button>
-          ) : null}
-
-          {canReview && onOpenReviewCall ? (
-            <button
-              type="button"
-              className={`fc-header-action-btn fc-header-call-btn ${activeCall ? 'is-active-call' : ''}`}
-              onClick={onOpenReviewCall}
-              title={
-                activeCall
-                  ? `Join active Review Call (${activeCall.participantCount || 1} participant${(activeCall.participantCount || 1) > 1 ? 's' : ''})`
-                  : 'Start a Review Call with other reviewers'
-              }
-              aria-label={activeCall ? 'Join Review Call' : 'Start Review Call'}
-            >
-              {activeCall ? (
-                <span className="fc-call-header-dot" aria-hidden="true" />
-              ) : (
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M23 7l-7 5 7 5V7z" />
-                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-                </svg>
-              )}
-              <span className="fc-action-text">
-                {activeCall ? `Join Call (${activeCall.participantCount || 1})` : 'Review Call'}
-              </span>
-            </button>
-          ) : null}
-
-          {canReview && (
-            <button
-              type="button"
-              className="fc-header-action-btn fc-header-mom-btn"
-              onClick={() => setIsMomOpen(true)}
-              title="Open Review Meeting Minutes (M.O.M.)"
-              aria-label="Meeting Minutes"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-              <span className="fc-action-text">Minutes</span>
-            </button>
-          )}
-        </div>
-
-        {/* Layout popover menu */}
-        {onTogglePanelLayout ? (
-          <WorkspaceLayoutMenu
-            panelLayout={panelLayout}
-            onTogglePanelLayout={onTogglePanelLayout}
-            onResetPanelSizes={onResetPanelSizes}
-            isThumbnailsVisible={isThumbnailsVisible}
-            onToggleThumbnailsVisible={onToggleThumbnailsVisible}
-            isSidebarVisible={isSidebarVisible}
-            onToggleSidebarVisible={onToggleSidebarVisible}
-            onShowAllPanels={onShowAllPanels}
-            activeLayoutId={activeLayoutId}
-            activeLayoutName={activeLayoutName}
-            isModified={isLayoutModified}
-            savedLayouts={savedLayouts}
-            onApplyLayout={onApplyLayout}
-            onSaveLayout={onSaveLayout}
-            onDeleteLayout={onDeleteLayout}
-            onOpenPreferences={onOpenPreferences}
-          />
+            )}
+            <span>
+              {activeCall ? `Join Call (${activeCall.participantCount || 1})` : 'Review Call'}
+            </span>
+          </button>
         ) : null}
-      </div>
 
-      <div className="fc-header-section-divider fc-header-divider-user" aria-hidden="true" />
+        {/* Light / Dark Mode Toggle Button */}
+        <AppearanceToggle />
 
-      {/* 4. Secondary Utilities & User Identity Cluster */}
-      <div className="fc-header-util-cluster fc-review-user-group" role="group" aria-label="Utilities and account">
-          {onOpenPreferences ? (
-            <button
-              type="button"
-              className="fc-header-util-btn fc-header-preferences-btn"
-              onClick={onOpenPreferences}
-              title="Reviewer Workspace Preferences"
-              aria-label="Reviewer Workspace Preferences"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              <span className="fc-util-text">Preferences</span>
-            </button>
-          ) : null}
+        {/* Compact Overflow Menu (⋮) keeping Minutes, Layout, Preferences, Notifications & Sign Out accessible */}
+        <button
+          ref={moreBtnRef}
+          type="button"
+          className={`fc-header-more-btn${isMoreOpen ? ' is-open' : ''}`}
+          onClick={() => setIsMoreOpen((prev) => !prev)}
+          aria-label="Workspace menu"
+          aria-expanded={isMoreOpen}
+          aria-haspopup="menu"
+          title="Workspace options, Meeting Minutes, Theme & Account"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="12" cy="19" r="1.8" />
+          </svg>
+        </button>
 
-          {onOpenOnboarding ? (
-            <button
-              type="button"
-              className="fc-header-util-btn fc-header-guide-btn"
-              onClick={onOpenOnboarding}
-              title="Onboarding & Workflow Guide"
-              aria-label="Workflow Guide"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-              <span className="fc-util-text">Guide</span>
-            </button>
-          ) : null}
-
-          <AppearanceToggle />
-          <NotificationBell />
-
-          {profile ? (
-            <div className="fc-user-controls">
+        {isMoreOpen && typeof document !== 'undefined' && document.body
+          ? createPortal(
               <div
-                className="fc-user-identity"
-                title={`${profile.display_name} (${formatRoleLabel(profile.role)})`}
+                ref={morePopoverRef}
+                className="fc-header-more-popover"
+                role="menu"
+                aria-label="Workspace options"
+                style={
+                  moreCoords
+                    ? {
+                        left: `${moreCoords.left}px`,
+                        top: moreCoords.top === 'auto' ? 'auto' : `${moreCoords.top}px`,
+                        bottom: moreCoords.bottom === 'auto' ? 'auto' : `${moreCoords.bottom}px`,
+                        width: `${moreCoords.width}px`,
+                        maxHeight: `${moreCoords.maxHeight}px`,
+                      }
+                    : undefined
+                }
               >
-                <span className="fc-user-avatar-initial" aria-hidden="true">
-                  {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
-                </span>
-                <span className="fc-user-name">{profile.display_name}</span>
-                <span className={`fc-role-badge fc-role-${profile.role}`}>
-                  {formatRoleLabel(profile.role)}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="fc-btn fc-btn-secondary fc-btn-sm fc-signout-btn"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                title="Sign out of FrameCheck"
-                aria-label="Sign out"
-              >
-                <svg
-                  className="fc-signout-icon"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span className="fc-signout-text">{signingOut ? '…' : 'Sign Out'}</span>
-              </button>
-            </div>
-          ) : null}
-        </div>
+                {profile ? (
+                  <div className="fc-more-user-row">
+                    <span className="fc-user-avatar-initial" aria-hidden="true">
+                      {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
+                    </span>
+                    <div className="fc-more-user-meta">
+                      <span className="fc-more-user-name">{profile.display_name}</span>
+                      <span className="fc-more-user-role">{formatRoleLabel(profile.role)}</span>
+                    </div>
+                    <div className="fc-more-quick-widgets">
+                      <NotificationBell />
+                    </div>
+                  </div>
+                ) : null}
+
+                {canReview ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="fc-more-menu-item"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      setIsMomOpen(true);
+                    }}
+                  >
+                    <span>Meeting Minutes (M.O.M.)</span>
+                  </button>
+                ) : null}
+
+                {onTogglePresentationMode ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="fc-more-menu-item"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      onTogglePresentationMode();
+                    }}
+                  >
+                    <span>Presentation Mode</span>
+                  </button>
+                ) : null}
+
+                {onOpenPreferences ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="fc-more-menu-item"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      onOpenPreferences();
+                    }}
+                  >
+                    <span>Workspace Preferences</span>
+                  </button>
+                ) : null}
+
+                {onOpenOnboarding ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="fc-more-menu-item"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      onOpenOnboarding();
+                    }}
+                  >
+                    <span>Workflow Guide</span>
+                  </button>
+                ) : null}
+
+                {onTogglePanelLayout ? (
+                  <div className="fc-more-layout-wrap">
+                    <WorkspaceLayoutMenu
+                      panelLayout={panelLayout}
+                      onTogglePanelLayout={onTogglePanelLayout}
+                      onResetPanelSizes={onResetPanelSizes}
+                      isThumbnailsVisible={isThumbnailsVisible}
+                      onToggleThumbnailsVisible={onToggleThumbnailsVisible}
+                      isSidebarVisible={isSidebarVisible}
+                      onToggleSidebarVisible={onToggleSidebarVisible}
+                      onShowAllPanels={onShowAllPanels}
+                      activeLayoutId={activeLayoutId}
+                      activeLayoutName={activeLayoutName}
+                      isModified={isLayoutModified}
+                      savedLayouts={savedLayouts}
+                      onApplyLayout={onApplyLayout}
+                      onSaveLayout={onSaveLayout}
+                      onDeleteLayout={onDeleteLayout}
+                      onOpenPreferences={onOpenPreferences}
+                    />
+                  </div>
+                ) : null}
+
+                {profile ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="fc-more-menu-item fc-more-menu-danger"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                  >
+                    <span>{signingOut ? 'Signing out…' : 'Sign Out'}</span>
+                  </button>
+                ) : null}
+              </div>,
+              document.body
+            )
+          : null}
+      </div>
       </header>
 
       {isMomOpen && (

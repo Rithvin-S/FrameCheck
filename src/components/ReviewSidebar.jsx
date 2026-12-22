@@ -2,15 +2,19 @@ import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import { MAX_ANNOTATION_COMMENT_LENGTH } from '../services/annotationService.js';
 import {
+  ANNOTATION_CATEGORY_COLORS,
   ANNOTATION_PRIORITIES,
   ANNOTATION_STAMPS,
   DEFAULT_ANNOTATION_PRIORITY,
   PRESET_LABELS,
   PRIORITY_CONFIG,
   getReviewerColor,
+  getAnnotationCorrectionStatus,
+  getAnnotationSemanticCategory,
   getCorrectionStatusDotColor,
   getCorrectionStatusLabel,
 } from '../services/annotationState.js';
+import { ActivityTimeline } from './ActivityTimeline.jsx';
 import { MentionInput } from './MentionInput.jsx';
 import { ReactionPills } from './ReactionPills.jsx';
 import { ReferenceImagesPanel } from './ReferenceImagesPanel.jsx';
@@ -479,6 +483,15 @@ function AnnotationCompactCard({
   onSelect,
 }) {
   const isResolved = annotation.status === 'resolved';
+  const correctionStatus = getAnnotationCorrectionStatus(annotation);
+  const stampInfo = annotation.style?.stamp
+    ? ANNOTATION_STAMPS.find((s) => s.id === annotation.style.stamp)
+    : null;
+  const statusClass = isResolved
+    ? 'fc-ann-status-resolved'
+    : correctionStatus === 'in_progress'
+    ? 'fc-ann-status-in-progress'
+    : 'fc-ann-status-open';
 
   return (
     <article
@@ -507,7 +520,7 @@ function AnnotationCompactCard({
                 ? ' fc-num-badge-highlight'
                 : ''
             }`}
-            style={{ backgroundColor: annotation.color || '#3b82f6' }}
+            style={{ backgroundColor: annotation.color || '#4F46E5' }}
           >
             #{annotation.displayNumber}
           </span>
@@ -515,6 +528,20 @@ function AnnotationCompactCard({
             {highlightSearchText(annotation.creatorName || 'Reviewer', searchQuery, `cc-cr-${annotation.id}`)}
             {isCreator ? ' (You)' : ''}
           </span>
+          {stampInfo ? (
+            <span
+              className="fc-ann-stamp-pill"
+              style={{
+                backgroundColor: stampInfo.bgColor || ANNOTATION_CATEGORY_COLORS.general_comment.background,
+                color: stampInfo.textColor || ANNOTATION_CATEGORY_COLORS.general_comment.text,
+                borderColor: `${stampInfo.color}55`,
+              }}
+              title={stampInfo.label}
+            >
+              <span aria-hidden="true">{stampInfo.icon}</span>
+              <span>{stampInfo.label}</span>
+            </span>
+          ) : null}
         </div>
         <div className="fc-ann-compact-header-right">
           {annotation.createdAt ? (
@@ -522,21 +549,10 @@ function AnnotationCompactCard({
               {formatTimestamp(annotation.createdAt)}
             </span>
           ) : null}
-          <span
-            className={`fc-ann-status-pill-sm ${
-              isResolved ? 'fc-ann-status-resolved' : 'fc-ann-status-open'
-            }`}
-          >
+          <span className={`fc-ann-status-pill-sm ${statusClass}`}>
             <span
-              style={{
-                display: 'inline-block',
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                backgroundColor: getCorrectionStatusDotColor(annotation),
-                marginRight: '4px',
-                verticalAlign: 'middle',
-              }}
+              className="fc-ann-status-dot-sm"
+              style={{ backgroundColor: getCorrectionStatusDotColor(annotation) }}
               aria-hidden="true"
             />
             {getCorrectionStatusLabel(annotation)}
@@ -977,21 +993,21 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
             <span
               className="fc-ann-stamp-pill"
               style={{
-                backgroundColor: `${annotation.style?.stampColor || stampItem.color}20`,
-                borderColor: `${annotation.style?.stampColor || stampItem.color}60`,
-                color: annotation.style?.stampColor || stampItem.color,
+                backgroundColor: stampItem.bgColor || getAnnotationSemanticCategory(annotation).background,
+                borderColor: `${annotation.style?.stampColor || stampItem.color}55`,
+                color: stampItem.textColor || getAnnotationSemanticCategory(annotation).text,
                 fontWeight: 600,
                 fontSize: '11px',
-                padding: '1px 6px',
-                borderRadius: '4px',
+                padding: '2px 7px',
+                borderRadius: '999px',
                 border: '1px solid',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '3px',
+                gap: '4px',
               }}
               title={`Stamp: ${stampItem.label}`}
             >
-              <span>{stampItem.icon}</span>
+              <span aria-hidden="true">{stampItem.icon}</span>
               <span>{stampItem.label}</span>
             </span>
           ) : null}
@@ -1099,19 +1115,17 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
           ) : null}
 
           <span
-            className={`fc-ann-status-pill ${isResolved ? 'fc-ann-status-resolved' : 'fc-ann-status-open'
-              }`}
+            className={`fc-ann-status-pill ${
+              isResolved
+                ? 'fc-ann-status-resolved'
+                : getAnnotationCorrectionStatus(annotation) === 'in_progress'
+                ? 'fc-ann-status-in-progress'
+                : 'fc-ann-status-open'
+            }`}
           >
             <span
-              style={{
-                display: 'inline-block',
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                backgroundColor: getCorrectionStatusDotColor(annotation),
-                marginRight: '5px',
-                verticalAlign: 'middle',
-              }}
+              className="fc-ann-status-dot-sm"
+              style={{ backgroundColor: getCorrectionStatusDotColor(annotation) }}
               aria-hidden="true"
             />
             {getCorrectionStatusLabel(annotation)}
@@ -1293,30 +1307,60 @@ const AnnotationDetailsPopup = forwardRef(function AnnotationDetailsPopup(
             {((annotation.labels && annotation.labels.length > 0) || canManage) ? (
               <div className="fc-ann-labels-row" onClick={(e) => e.stopPropagation()}>
                 {annotation.labels &&
-                  annotation.labels.map((lbl, idx) => (
-                    <span
-                      key={lbl.id || idx}
-                      className="fc-ann-label-pill"
-                      style={{
-                        backgroundColor: `${lbl.color}18`,
-                        borderColor: `${lbl.color}60`,
-                        color: lbl.color,
-                      }}
-                    >
-                      <span>{highlightSearchText(lbl.name, searchQuery, `lbl-${annotation.id}-${idx}`)}</span>
-                      {canManage ? (
-                        <button
-                          type="button"
-                          className="fc-ann-label-remove-btn"
-                          onClick={() => handleToggleLabel(lbl)}
-                          title={`Remove ${lbl.name}`}
-                          aria-label={`Remove ${lbl.name}`}
-                        >
-                          ×
-                        </button>
-                      ) : null}
-                    </span>
-                  ))}
+                  annotation.labels.map((lbl, idx) => {
+                    const lowerName = String(lbl.name || '').toLowerCase();
+                    let labelStyle = {
+                      backgroundColor: `${lbl.color}18`,
+                      borderColor: `${lbl.color}60`,
+                      color: lbl.color,
+                    };
+                    if (lowerName.includes('question') || lowerName === 'review') {
+                      labelStyle = {
+                        backgroundColor: ANNOTATION_CATEGORY_COLORS.question.background,
+                        borderColor: ANNOTATION_CATEGORY_COLORS.question.border,
+                        color: ANNOTATION_CATEGORY_COLORS.question.text,
+                      };
+                    } else if (lowerName.includes('suggest') || lowerName.includes('polish') || lowerName.includes('align')) {
+                      labelStyle = {
+                        backgroundColor: ANNOTATION_CATEGORY_COLORS.suggestion.background,
+                        borderColor: ANNOTATION_CATEGORY_COLORS.suggestion.border,
+                        color: ANNOTATION_CATEGORY_COLORS.suggestion.text,
+                      };
+                    } else if (lowerName.includes('approv') || lowerName.includes('verif')) {
+                      labelStyle = {
+                        backgroundColor: ANNOTATION_CATEGORY_COLORS.approved.background,
+                        borderColor: ANNOTATION_CATEGORY_COLORS.approved.border,
+                        color: ANNOTATION_CATEGORY_COLORS.approved.text,
+                      };
+                    } else if (lowerName.includes('critical') || lowerName.includes('bug') || lowerName.includes('issue') || lowerName === 'p0') {
+                      labelStyle = {
+                        backgroundColor: ANNOTATION_CATEGORY_COLORS.important_issue.background,
+                        borderColor: ANNOTATION_CATEGORY_COLORS.important_issue.border,
+                        color: ANNOTATION_CATEGORY_COLORS.important_issue.text,
+                      };
+                    }
+
+                    return (
+                      <span
+                        key={lbl.id || idx}
+                        className="fc-ann-label-pill"
+                        style={labelStyle}
+                      >
+                        <span>{highlightSearchText(lbl.name, searchQuery, `lbl-${annotation.id}-${idx}`)}</span>
+                        {canManage ? (
+                          <button
+                            type="button"
+                            className="fc-ann-label-remove-btn"
+                            onClick={() => handleToggleLabel(lbl)}
+                            title={`Remove ${lbl.name}`}
+                            aria-label={`Remove ${lbl.name}`}
+                          >
+                            ×
+                          </button>
+                        ) : null}
+                      </span>
+                    );
+                  })}
 
                 {canManage ? (
                   <div className="fc-ann-label-picker-wrap">
@@ -2256,7 +2300,14 @@ export function ReviewSidebar({
 
   const isReferences = sidebarMode === 'references';
   const isChecklist = sidebarMode === 'checklist';
-  const label = isReferences ? 'References' : isChecklist ? 'Checklists' : 'Comments';
+  const isActivity = sidebarMode === 'activity';
+  const label = isReferences
+    ? 'References'
+    : isChecklist
+    ? 'Checklists'
+    : isActivity
+    ? 'Activity'
+    : 'Comments';
 
   const prevSelectedAnnotationIdRef = useRef(selectedAnnotationId);
   useEffect(() => {
@@ -2420,6 +2471,20 @@ export function ReviewSidebar({
               </svg>
             ) : isChecklist ? (
               <span style={{ fontSize: '15px' }}>☑️</span>
+            ) : isActivity ? (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
             ) : (
               <svg
                 width="16"
@@ -2444,6 +2509,10 @@ export function ReviewSidebar({
               <span className="fc-collapsed-badge-neutral">
                 {checklists.filter((c) => c.isCompleted).length}/{checklists.length}
               </span>
+            ) : null
+          ) : isActivity ? (
+            activities?.length > 0 ? (
+              <span className="fc-collapsed-badge-neutral">{activities.length}</span>
             ) : null
           ) : counts.open > 0 ? (
             <span
@@ -2512,11 +2581,26 @@ export function ReviewSidebar({
               title="Checklists"
               aria-label="Checklists"
             >
-              <span>Checklists</span>
+              <span>Checks</span>
               {checklists?.length > 0 ? (
                 <span className="fc-sidebar-nav-badge">
                   {checklists.filter((c) => c.isCompleted).length}/{checklists.length}
                 </span>
+              ) : null}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="fc-sidebar-mode-activity"
+              aria-selected={sidebarMode === 'activity'}
+              className={`fc-sidebar-nav-tab${sidebarMode === 'activity' ? ' fc-sidebar-nav-tab-active' : ''}`}
+              onClick={() => onSidebarModeChange?.('activity')}
+              title="Batch Activity"
+              aria-label="Activity"
+            >
+              <span>Activity</span>
+              {activities?.length > 0 ? (
+                <span className="fc-sidebar-nav-badge">{activities.length}</span>
               ) : null}
             </button>
           </div>
@@ -2806,6 +2890,17 @@ export function ReviewSidebar({
           readOnly={readOnly}
           canReview={!readOnly}
           currentUserId={currentUserId}
+        />
+      ) : sidebarMode === 'activity' ? (
+        <ActivityTimeline
+          activities={activities}
+          isLoading={activitiesLoading}
+          error={activitiesError}
+          onRetry={onRetryActivities}
+          onNavigateAnnotation={onNavigateAnnotation}
+          onNavigateImage={onNavigateImage}
+          onNavigateWhiteboard={onNavigateWhiteboard}
+          batchId={batchId}
         />
       ) : (
         <div

@@ -37,6 +37,8 @@ export function ImagePreview({
   toolbarSlot = null,
   annotationOverlay = null,
   toolMode = 'draw',
+  onToolModeChange = null,
+  activeDrawColor = '#6366F1',
   readOnly = false,
   externalViewport = null,
   onViewportChange = null,
@@ -660,34 +662,180 @@ export function ImagePreview({
             )}
           </div>
 
-          <div className="fc-preview-nav-center">
-            <button
-              type="button"
-              className="fc-btn fc-btn-secondary fc-btn-sm"
-              onClick={() => {
-                onManualViewportInteraction?.();
-                onPrev?.();
-              }}
-              disabled={imageIndex <= 0}
-              title="Previous Image (PageUp or Alt+Left)"
-              aria-label="Previous image"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className="fc-btn fc-btn-secondary fc-btn-sm"
-              onClick={() => {
-                onManualViewportInteraction?.();
-                onNext?.();
-              }}
-              disabled={imageIndex >= totalImages - 1}
-              title="Next Image (PageDown or Alt+Right)"
-              aria-label="Next image"
-            >
-              Next
-            </button>
-          </div>
+          {!isWorkspace ? (
+            <div className="fc-preview-nav-center">
+              <button
+                type="button"
+                className="fc-btn fc-btn-secondary fc-btn-sm"
+                onClick={() => {
+                  onManualViewportInteraction?.();
+                  onPrev?.();
+                }}
+                disabled={imageIndex <= 0}
+                title="Previous Image (PageUp or Alt+Left)"
+                aria-label="Previous image"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                className="fc-btn fc-btn-secondary fc-btn-sm"
+                onClick={() => {
+                  onManualViewportInteraction?.();
+                  onNext?.();
+                }}
+                disabled={imageIndex >= totalImages - 1}
+                title="Next Image (PageDown or Alt+Right)"
+                aria-label="Next image"
+              >
+                Next
+              </button>
+            </div>
+          ) : (
+            <div className="fc-preview-nav-center" role="group" aria-label="Zoom and drawing quick controls">
+              <button
+                type="button"
+                className="fc-btn fc-btn-secondary fc-btn-sm fc-nav-icon-btn"
+                onClick={handleZoomOut}
+                disabled={effectiveZoom <= minZoom}
+                title="Zoom Out (-)"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className="fc-btn fc-btn-secondary fc-btn-sm"
+                onClick={handleActualSize}
+                title="Reset to 100%"
+                aria-label="Reset zoom to 100 percent"
+              >
+                {Math.round(effectiveZoom * 100)}%
+              </button>
+              <button
+                type="button"
+                className="fc-btn fc-btn-secondary fc-btn-sm fc-nav-icon-btn"
+                onClick={handleZoomIn}
+                disabled={effectiveZoom >= maxZoom}
+                title="Zoom In (+)"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+
+              {onToolModeChange && !readOnly ? (
+                <>
+                  <span className="fc-toolbar-divider" aria-hidden="true" />
+                  <div className="fc-top-draw-tools" role="group" aria-label="Quick drawing tools">
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'pan' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('pan')}
+                      title="Pan (H)"
+                      aria-label="Pan tool"
+                      aria-pressed={toolMode === 'pan'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10V5a2 2 0 0 0-4 0v9l-1.5-1.5a2 2 0 0 0-2.8 2.8l4.5 4.5A4 4 0 0 0 9 21h5a4 4 0 0 0 4-4v-6a2 2 0 0 0-4 0" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'select' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('select')}
+                      title="Select (V)"
+                      aria-label="Select tool"
+                      aria-pressed={toolMode === 'select'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M3 1.5l9.5 6.3-4.2.9 2.3 4.5-1.6.8-2.3-4.5-3.2 2.8z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'rectangle' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('rectangle')}
+                      title="Rectangle (R)"
+                      aria-label="Rectangle tool"
+                      aria-pressed={toolMode === 'rectangle'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'circle' || toolMode === 'draw' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('circle')}
+                      title="Circle (C)"
+                      aria-label="Circle tool"
+                      aria-pressed={toolMode === 'circle' || toolMode === 'draw'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <circle cx="8" cy="8" r="5.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'line' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('line')}
+                      title="Line (L)"
+                      aria-label="Line tool"
+                      aria-pressed={toolMode === 'line'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <line x1="3" y1="13" x2="13" y2="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'arrow' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('arrow')}
+                      title="Arrow (A)"
+                      aria-label="Arrow tool"
+                      aria-pressed={toolMode === 'arrow'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="3" y1="13" x2="13" y2="3" />
+                        <polyline points="6 3 13 3 13 10" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'textbox' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('textbox')}
+                      title="Text (T)"
+                      aria-label="Text tool"
+                      aria-pressed={toolMode === 'textbox'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <line x1="3" y1="3.5" x2="13" y2="3.5" />
+                        <line x1="8" y1="3.5" x2="8" y2="13" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={`fc-top-tool-btn${toolMode === 'cloud' ? ' is-active' : ''}`}
+                      onClick={() => onToolModeChange('cloud')}
+                      title="Cloud (U)"
+                      aria-label="Cloud tool"
+                      aria-pressed={toolMode === 'cloud'}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                      </svg>
+                    </button>
+                    <span
+                      className="fc-top-color-dot"
+                      style={{ backgroundColor: activeDrawColor || '#6366F1' }}
+                      title={`Reviewer color: ${activeDrawColor || '#6366F1'}`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </>
+              ) : null}
+            </div>
+          )}
 
           <div className="fc-preview-nav">
             {/* History Controls: Undo & Redo */}
@@ -1054,6 +1202,91 @@ export function ImagePreview({
                 </svg>
                 <span>Loupe</span>
               </button>
+            </div>
+          ) : null}
+
+          {/* Floating bottom centered page & viewport bar matching SaaS workspace */}
+          {isWorkspace && !isFocusMode && totalImages > 0 ? (
+            <div className="fc-stage-bottom-pill" role="navigation" aria-label="Image pagination and viewport">
+              <button
+                type="button"
+                className="fc-stage-pill-btn"
+                onClick={() => {
+                  onManualViewportInteraction?.();
+                  onPrev?.();
+                }}
+                disabled={imageIndex <= 0}
+                title="Previous Image (PageUp or Alt+Left)"
+                aria-label="Previous image"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="10 12 6 8 10 4" />
+                </svg>
+              </button>
+              <span className="fc-stage-pill-counter">
+                {imageIndex + 1} / {totalImages}
+              </span>
+              <button
+                type="button"
+                className="fc-stage-pill-btn"
+                onClick={() => {
+                  onManualViewportInteraction?.();
+                  onNext?.();
+                }}
+                disabled={imageIndex >= totalImages - 1}
+                title="Next Image (PageDown or Alt+Right)"
+                aria-label="Next image"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 4 10 8 6 12" />
+                </svg>
+              </button>
+
+              {dimensions && !isLoading && !errorMessage ? (
+                <>
+                  <span className="fc-stage-pill-divider" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="fc-stage-pill-btn"
+                    onClick={handleFitToScreen}
+                    title="Fit to screen"
+                    aria-label="Fit image to screen"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2 5V2h3m6 0h3v3M2 11v3h3m6 0h3v-3" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="fc-stage-pill-btn"
+                    onClick={handleToggleMagnifier}
+                    title="Magnifier Loupe Lens (Z)"
+                    aria-label="Toggle magnifier lens"
+                    aria-pressed={activeMagnifier}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="7" cy="7" r="4.5" />
+                      <line x1="10.5" y1="10.5" x2="14" y2="14" />
+                    </svg>
+                  </button>
+                  {onToggleFocusMode ? (
+                    <button
+                      type="button"
+                      className="fc-stage-pill-btn"
+                      onClick={onToggleFocusMode}
+                      title="Focus Mode (F)"
+                      aria-label="Toggle Focus Mode"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="10 2 14 2 14 6" />
+                        <polyline points="6 14 2 14 2 10" />
+                        <line x1="14" y1="2" x2="9.5" y2="6.5" />
+                        <line x1="2" y1="14" x2="6.5" y2="9.5" />
+                      </svg>
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -343,15 +343,15 @@ body.dark-theme {
 }
 
 [data-theme='dark'] .fc-btn-secondary {
-  background-color: var(--fc-badge-bg);
-  border-color: var(--fc-color-accent-secondary);
+  background-color: var(--fc-bg-subtle);
+  border-color: var(--fc-border-strong);
   color: var(--fc-text-primary);
 }
 
 [data-theme='dark'] .fc-btn-secondary:hover:not(:disabled) {
-  background-color: var(--fc-color-accent-secondary);
-  border-color: var(--fc-color-accent-secondary);
-  color: #ffffff;
+  background-color: var(--fc-bg-hover);
+  border-color: var(--fc-border-hover);
+  color: var(--fc-text-primary);
 }
 
 [data-theme='dark'] .fc-shortcut-kbd {

@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(15, 23, 42, 0.78);
+  background-color: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(4px);
   padding: 16px;
   animation: fc-call-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -30,14 +30,14 @@
   height: 82vh;
   min-height: 520px;
   max-height: 720px;
-  background-color: var(--fc-bg-canvas, #0f172a);
-  border: 1px solid var(--fc-border, #334155);
-  border-radius: var(--fc-radius-xl, 14px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-lg, 12px);
+  box-shadow: var(--fc-shadow-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: var(--fc-text-primary, #f8fafc);
+  color: var(--fc-text-primary);
   animation: fc-call-zoom-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -131,27 +131,27 @@
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 9999px;
-  background-color: rgba(51, 65, 85, 0.6);
-  border: 1px solid rgba(100, 116, 139, 0.4);
-  color: #94a3b8;
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
+  color: var(--fc-text-secondary);
 }
 
 .fc-call-status-pill.status-connected {
-  color: #10b981;
-  background-color: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--fc-success-text);
+  background-color: var(--fc-success-soft);
+  border-color: var(--fc-success-border);
 }
 
 .fc-call-status-pill.status-connecting {
-  color: var(--fc-color-accent-secondary);
-  background-color: var(--fc-badge-bg);
-  border-color: var(--fc-badge-border);
+  color: var(--fc-secondary-text);
+  background-color: var(--fc-secondary-soft);
+  border-color: var(--fc-secondary-border);
 }
 
 .fc-call-status-pill.status-reconnecting {
-  color: #f59e0b;
-  background-color: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.35);
+  color: var(--fc-warning-text);
+  background-color: var(--fc-warning-soft);
+  border-color: var(--fc-warning-border);
 }
 
 .fc-status-dot {
@@ -169,15 +169,15 @@
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 9999px;
-  background-color: rgba(51, 65, 85, 0.5);
-  border: 1px solid rgba(100, 116, 139, 0.3);
-  color: #cbd5e1;
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
+  color: var(--fc-text-secondary);
 }
 
 .fc-call-close-btn {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--fc-text-muted);
   width: 28px;
   height: 28px;
   border-radius: 6px;
@@ -189,8 +189,8 @@
 }
 
 .fc-call-close-btn:hover {
-  background-color: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background-color: var(--fc-danger-soft);
+  color: var(--fc-danger);
 }
 
 /* Alert Banner */
@@ -199,9 +199,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background-color: rgba(245, 158, 11, 0.14);
-  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  background-color: var(--fc-warning-soft);
+  border-bottom: 1px solid var(--fc-warning-border);
+  color: var(--fc-warning-text);
   font-size: 12px;
   flex-shrink: 0;
 }
@@ -217,7 +217,7 @@
 .fc-call-alert-dismiss {
   background: transparent;
   border: none;
-  color: #fbbf24;
+  color: var(--fc-warning-text);
   cursor: pointer;
   padding: 2px 6px;
   font-size: 13px;
@@ -225,7 +225,7 @@
 }
 
 .fc-call-alert-dismiss:hover {
-  background-color: rgba(245, 158, 11, 0.25);
+  background-color: var(--fc-warning-border);
 }
 
 /* Video Grid Area */
@@ -437,7 +437,7 @@
 .fc-call-participant-name {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--fc-text-primary);
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -692,7 +692,7 @@
 .fc-call-header-action-btn {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--fc-text-muted);
   width: 28px;
   height: 28px;
   border-radius: 6px;
@@ -704,8 +704,8 @@
 }
 
 .fc-call-header-action-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background-color: var(--fc-bg-hover);
+  color: var(--fc-text-primary);
 }
 
 .fc-call-bottom-bar.is-compact-bar {
@@ -728,11 +728,11 @@
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
-  background-color: var(--fc-bg-surface, #1e293b);
-  border: 1px solid var(--fc-border, #334155);
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border-strong);
   border-radius: 999px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-  color: var(--fc-text-primary, #f8fafc);
+  box-shadow: var(--fc-shadow-lg);
+  color: var(--fc-text-primary);
   user-select: none;
   animation: fc-pill-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -767,10 +767,10 @@
 }
 
 .fc-min-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
+  background: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
   border-radius: 6px;
-  color: #cbd5e1;
+  color: var(--fc-text-secondary);
   width: 26px;
   height: 26px;
   display: flex;
@@ -782,8 +782,8 @@
 }
 
 .fc-min-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--fc-bg-hover);
+  color: var(--fc-text-primary);
 }
 
 .fc-min-btn.is-muted {
@@ -967,50 +967,50 @@
   padding: 0 12px;
   height: 38px;
   border-radius: 8px;
-  background-color: rgba(59, 130, 246, 0.16);
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  color: #60a5fa;
+  background-color: var(--fc-info-soft);
+  border: 1px solid var(--fc-info-border);
+  color: var(--fc-info-text);
   font-size: 13px;
   font-weight: 500;
 }
 
 .fc-call-withdraw-btn {
-  background-color: rgba(148, 163, 184, 0.15) !important;
-  border-color: rgba(148, 163, 184, 0.35) !important;
-  color: #cbd5e1 !important;
+  background-color: var(--fc-bg-subtle) !important;
+  border-color: var(--fc-border-strong) !important;
+  color: var(--fc-text-secondary) !important;
   font-size: 12px !important;
 }
 
 .fc-call-withdraw-btn:hover {
-  background-color: rgba(239, 68, 68, 0.2) !important;
-  border-color: rgba(239, 68, 68, 0.5) !important;
-  color: #ef4444 !important;
+  background-color: var(--fc-danger-soft) !important;
+  border-color: var(--fc-danger-border) !important;
+  color: var(--fc-danger-text) !important;
 }
 
 /* Banner Modifiers */
 .fc-call-alert-banner.is-notice {
-  background-color: rgba(59, 130, 246, 0.15);
-  border-color: rgba(59, 130, 246, 0.35);
-  color: #93c5fd;
+  background-color: var(--fc-info-soft);
+  border-color: var(--fc-info-border);
+  color: var(--fc-info-text);
 }
 
 .fc-call-alert-banner.is-error {
-  background-color: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
+  background-color: var(--fc-danger-soft);
+  border-color: var(--fc-danger-border);
+  color: var(--fc-danger-text);
 }
 
 .fc-call-alert-banner.is-waiting-consent {
-  background-color: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.4);
-  color: #c7d2fe;
+  background-color: var(--fc-primary-soft);
+  border-color: var(--fc-primary-border);
+  color: var(--fc-primary);
 }
 
 .fc-call-alert-action-btn {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border-strong);
   border-radius: 4px;
-  color: #ffffff;
+  color: var(--fc-text-primary);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
@@ -1021,17 +1021,17 @@
 }
 
 .fc-call-alert-action-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--fc-bg-hover);
 }
 
 .fc-call-alert-action-btn.is-cancel {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  background: var(--fc-danger-soft);
+  border-color: var(--fc-danger-border);
+  color: var(--fc-danger-text);
 }
 
 .fc-call-alert-action-btn.is-cancel:hover {
-  background: rgba(239, 68, 68, 0.35);
+  background: var(--fc-danger);
   color: #ffffff;
 }
 
@@ -1043,7 +1043,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(15, 23, 42, 0.85);
+  background-color: rgba(15, 23, 42, 0.68);
   backdrop-filter: blur(5px);
   padding: 20px;
   animation: fc-call-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1052,15 +1052,15 @@
 .fc-call-consent-dialog {
   max-width: 440px;
   width: 100%;
-  background-color: var(--fc-bg-surface, #1e293b);
-  border: 1px solid var(--fc-border, #334155);
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius-lg, 12px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--fc-shadow-xl);
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: var(--fc-text-primary, #f8fafc);
+  color: var(--fc-text-primary);
   animation: fc-call-zoom-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1071,9 +1071,9 @@
   align-self: flex-start;
   padding: 2px 8px;
   border-radius: 9999px;
-  background-color: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #ef4444;
+  background-color: var(--fc-danger-soft);
+  border: 1px solid var(--fc-danger-border);
+  color: var(--fc-danger-text);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1083,29 +1083,29 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--fc-text-primary);
 }
 
 .fc-call-consent-desc {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #cbd5e1;
+  color: var(--fc-text-secondary);
 }
 
 .fc-call-consent-desc strong {
-  color: #ffffff;
+  color: var(--fc-text-primary);
 }
 
 .fc-call-consent-subtext {
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
-  color: #94a3b8;
-  background-color: rgba(15, 23, 42, 0.5);
+  color: var(--fc-text-secondary);
+  background-color: var(--fc-bg-subtle);
   padding: 8px 10px;
-  border-radius: 6px;
-  border-left: 3px solid #3b82f6;
+  border-radius: var(--fc-radius-sm, 8px);
+  border-left: 3px solid var(--fc-primary);
 }
 
 .fc-call-consent-actions {
@@ -1118,7 +1118,7 @@
 
 .fc-call-btn {
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--fc-radius-sm, 8px);
   font-size: 13px;
   font-weight: 600;
   border: none;
@@ -1127,25 +1127,25 @@
 }
 
 .fc-call-btn-deny {
-  background-color: rgba(148, 163, 184, 0.14);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  background-color: var(--fc-bg-subtle);
+  color: var(--fc-text-primary);
+  border: 1px solid var(--fc-border-strong);
 }
 
 .fc-call-btn-deny:hover {
-  background-color: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
+  background-color: var(--fc-danger-soft);
+  border-color: var(--fc-danger-border);
+  color: var(--fc-danger-text);
 }
 
 .fc-call-btn-allow {
-  background-color: #2563eb;
+  background-color: var(--fc-primary);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  box-shadow: var(--fc-shadow-xs);
 }
 
 .fc-call-btn-allow:hover {
-  background-color: #1d4ed8;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+  background-color: var(--fc-primary-hover);
+  box-shadow: var(--fc-shadow-sm);
 }
 

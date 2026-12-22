@@ -4933,6 +4933,15 @@ export function ReviewWorkspacePage() {
           images={images}
           activeCall={activeReviewCall}
           onOpenReviewCall={handleOpenReviewCall}
+          activeSidebarMode={sidebarMode}
+          onOpenActivity={() => {
+            setIsSidebarVisible(true);
+            setIsSidebarCollapsed(false);
+            setSidebarMode('activity');
+          }}
+          onOpenVersionHistory={
+            selectedImage ? () => setIsVersionHistoryOpen(true) : null
+          }
         />
         <main className="fc-review-state-main">
           <div className="fc-review-state-card">
@@ -5090,6 +5099,15 @@ export function ReviewWorkspacePage() {
           onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
           activeCall={activeReviewCall}
           onOpenReviewCall={handleOpenReviewCall}
+          activeSidebarMode={sidebarMode}
+          onOpenActivity={() => {
+            setIsSidebarVisible(true);
+            setIsSidebarCollapsed(false);
+            setSidebarMode('activity');
+          }}
+          onOpenVersionHistory={
+            selectedImage ? () => setIsVersionHistoryOpen(true) : null
+          }
         />
       ) : null}
 
@@ -5293,6 +5311,10 @@ export function ReviewWorkspacePage() {
             variant="workspace"
             prepareAnnotationLayer
             toolMode={toolMode}
+            onToolModeChange={(nextMode) => {
+              if (canReview) setToolMode(nextMode);
+            }}
+            activeDrawColor={activeDrawColor}
             readOnly={isReadOnlyMode}
             externalViewport={externalViewport}
             onViewportChange={handleViewportChange}
@@ -5423,7 +5445,7 @@ export function ReviewWorkspacePage() {
                       type="button"
                       className={`fc-btn fc-btn-sm ${selectedImage.is_completed
                         ? 'fc-btn-secondary'
-                        : 'fc-btn-success'
+                        : 'fc-btn-primary fc-btn-complete-cta'
                         }`}
                       onClick={() => handleToggleImageCompletion(selectedImage)}
                       disabled={
@@ -5434,7 +5456,7 @@ export function ReviewWorkspacePage() {
                         ? 'Saving…'
                         : selectedImage.is_completed
                           ? 'Reopen Image'
-                          : 'Mark Completed'}
+                          : '✓ Mark Complete'}
                     </button>
                   ) : null}
                 </div>

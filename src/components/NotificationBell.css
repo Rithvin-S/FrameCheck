@@ -188,7 +188,7 @@
 }
 
 .fc-notif-close-btn:focus-visible {
-  outline: 2px solid var(--fc-primary, #9F6496);
+  outline: 2px solid var(--fc-primary);
   outline-offset: 1px;
 }
 
@@ -202,8 +202,8 @@
 .fc-notif-header-pill {
   font-size: 11px;
   font-weight: 600;
-  color: var(--fc-primary, #7B4664);
-  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.18));
+  color: var(--fc-primary);
+  background-color: var(--fc-primary-soft);
   padding: 1px 7px;
   border-radius: 999px;
 }
@@ -240,7 +240,7 @@
 .fc-notif-mark-all-btn {
   border: none;
   background: transparent;
-  color: var(--fc-primary, #7B4664);
+  color: var(--fc-primary);
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
@@ -309,7 +309,7 @@
 }
 
 .fc-notif-item.unread {
-  background-color: #fafcff;
+  background-color: var(--fc-primary-subtle, rgba(79, 70, 229, 0.06));
 }
 
 .fc-notif-avatar-col {
@@ -336,8 +336,8 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: #ffffff;
-  border: 1px solid var(--fc-border, #cbd5e1);
+  background-color: var(--fc-bg-surface);
+  border: 1px solid var(--fc-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -345,7 +345,7 @@
 }
 
 .fc-notif-mention {
-  color: var(--fc-primary, #7B4664);
+  color: var(--fc-primary);
   font-weight: 700;
 }
 
@@ -394,7 +394,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--fc-highlight, #D39180);
+  background-color: var(--fc-secondary);
   flex-shrink: 0;
   margin-top: 5px;
 }

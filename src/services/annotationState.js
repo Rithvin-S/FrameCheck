@@ -38,11 +38,94 @@ export const DEFAULT_ANNOTATION_STYLE = Object.freeze({
   stampColor: null,
 });
 
+export const ANNOTATION_CATEGORY_COLORS = Object.freeze({
+  general_comment: Object.freeze({
+    id: 'general_comment',
+    label: 'General Comment',
+    background: '#FFF1A6',
+    border: '#FACC15',
+    text: '#713F12',
+    icon: '💬',
+  }),
+  suggestion: Object.freeze({
+    id: 'suggestion',
+    label: 'Suggestion',
+    background: '#DCEBFF',
+    border: '#93C5FD',
+    text: '#1E40AF',
+    icon: '💡',
+  }),
+  approved: Object.freeze({
+    id: 'approved',
+    label: 'Approved',
+    background: '#DCFCE7',
+    border: '#86EFAC',
+    text: '#166534',
+    icon: '✓',
+  }),
+  important_issue: Object.freeze({
+    id: 'important_issue',
+    label: 'Important Issue',
+    background: '#FEE2E2',
+    border: '#FCA5A5',
+    text: '#991B1B',
+    icon: '⚠️',
+  }),
+  question: Object.freeze({
+    id: 'question',
+    label: 'Question',
+    background: '#F3E8FF',
+    border: '#D8B4FE',
+    text: '#6B21A8',
+    icon: '?',
+  }),
+});
+
+/**
+ * Resolves the semantic category palette for an annotation based on its existing
+ * status, stamp, priority, or preset labels without modifying any database identifiers.
+ */
+export function getAnnotationSemanticCategory(annotation) {
+  if (!annotation) return ANNOTATION_CATEGORY_COLORS.general_comment;
+  const st = String(annotation.status || '').toLowerCase().trim();
+  if (st === 'resolved' || st === 'corrected') {
+    return ANNOTATION_CATEGORY_COLORS.approved;
+  }
+
+  const stamp = String(annotation.style?.stamp || '').toLowerCase().trim();
+  if (stamp === 'suggestion') return ANNOTATION_CATEGORY_COLORS.suggestion;
+  if (stamp === 'priority' || stamp === 'issue') return ANNOTATION_CATEGORY_COLORS.important_issue;
+  if (stamp === 'warning') return ANNOTATION_CATEGORY_COLORS.general_comment;
+
+  const labels = Array.isArray(annotation.labels) ? annotation.labels : [];
+  for (const lbl of labels) {
+    const name = String(lbl?.name || lbl?.text || lbl || '').toLowerCase().trim();
+    if (name.includes('question') || name === 'review' || name.includes('clarif')) {
+      return ANNOTATION_CATEGORY_COLORS.question;
+    }
+    if (name.includes('suggest') || name.includes('polish') || name.includes('align')) {
+      return ANNOTATION_CATEGORY_COLORS.suggestion;
+    }
+    if (name.includes('approv') || name.includes('verif') || name.includes('sign')) {
+      return ANNOTATION_CATEGORY_COLORS.approved;
+    }
+    if (name.includes('critical') || name.includes('bug') || name.includes('issue') || name === 'p0') {
+      return ANNOTATION_CATEGORY_COLORS.important_issue;
+    }
+  }
+
+  const priority = String(annotation.priority || '').toLowerCase().trim();
+  if (priority === 'critical') return ANNOTATION_CATEGORY_COLORS.important_issue;
+  if (priority === 'high') return ANNOTATION_CATEGORY_COLORS.important_issue;
+
+  return ANNOTATION_CATEGORY_COLORS.general_comment;
+}
+
 export const ANNOTATION_STAMPS = Object.freeze([
-  { id: 'priority', label: 'Priority', icon: '⚡', color: '#ef4444', marker: 'flag' },
-  { id: 'warning', label: 'Warning', icon: '⚠️', color: '#f59e0b', marker: 'warning' },
-  { id: 'suggestion', label: 'Suggestion', icon: '💡', color: '#06b6d4', marker: 'star' },
-  { id: 'issue', label: 'Issue', icon: '🪲', color: '#8b5cf6', marker: 'bug' },
+  { id: 'priority', label: 'Priority', icon: '⚡', color: '#DC2626', bgColor: '#FEE2E2', textColor: '#991B1B', marker: 'flag' },
+  { id: 'warning', label: 'Warning', icon: '⚠️', color: '#D97706', bgColor: '#FFF1A6', textColor: '#713F12', marker: 'warning' },
+  { id: 'suggestion', label: 'Suggestion', icon: '💡', color: '#2563EB', bgColor: '#DCEBFF', textColor: '#1E40AF', marker: 'star' },
+  { id: 'issue', label: 'Issue', icon: '🪲', color: '#DC2626', bgColor: '#FEE2E2', textColor: '#991B1B', marker: 'bug' },
 ]);
 
 export const FONT_SIZE_OPTIONS = Object.freeze([11, 12, 14, 16, 18, 24]);

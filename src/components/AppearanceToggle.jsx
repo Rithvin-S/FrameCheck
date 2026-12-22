@@ -16,7 +16,7 @@ import './AppearanceToggle.css';
  * Persists cross-session and cross-device via ThemeContext.
  */
 export function AppearanceToggle() {
-  const { appearanceMode, resolvedMode, toggleAppearanceMode, setAppearanceMode } = useTheme();
+  const { appearanceMode, resolvedMode, setAppearanceMode } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -44,10 +44,10 @@ export function AppearanceToggle() {
     };
   }, [menuOpen]);
 
-  // Main button click: cycles to next mode immediately
+  // Main button click: toggles directly between Light and Dark mode
   const handleToggleClick = (e) => {
     e.preventDefault();
-    toggleAppearanceMode();
+    setAppearanceMode(resolvedMode === 'dark' ? 'light' : 'dark');
   };
 
   // Secondary context-menu or menu toggle for direct selection
@@ -80,26 +80,12 @@ export function AppearanceToggle() {
         className="fc-theme-toggle-btn"
         onClick={handleToggleClick}
         onContextMenu={handleContextMenu}
-        title={`Appearance: ${getModeLabel(appearanceMode)} — Click to toggle (Dark / Light / System), right-click for menu`}
-        aria-label={`Current appearance: ${appearanceMode}. Click to switch theme mode.`}
+        title={`Current: ${getModeLabel(appearanceMode)} — Click to switch to ${resolvedMode === 'dark' ? 'Light' : 'Dark'} mode (right-click for options)`}
+        aria-label={`Switch to ${resolvedMode === 'dark' ? 'light' : 'dark'} mode (currently ${resolvedMode})`}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
       >
-        {appearanceMode === 'dark' ? (
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        ) : appearanceMode === 'light' ? (
+        {resolvedMode === 'dark' ? (
           <svg
             width="15"
             height="15"
@@ -133,9 +119,7 @@ export function AppearanceToggle() {
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-            <line x1="8" y1="21" x2="16" y2="21" />
-            <line x1="12" y1="17" x2="12" y2="21" />
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
         )}
       </button>

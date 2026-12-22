@@ -87,7 +87,7 @@ button.fc-layout-menu-trigger {
 
 [data-theme='dark'] .fc-layout-popover-header {
   background-color: var(--fc-bg-subtle);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--fc-border);
 }
 
 @keyframes fc-layout-popover-in {

@@ -795,7 +795,7 @@
 }
 
 .fc-timeline-cat-status {
-  background-color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary);
 }
 
 .fc-timeline-cat-comments {
@@ -994,6 +994,6 @@
 }
 
 .fc-popover-action-btn:hover {
-  background-color: var(--fc-accent-hover, #9F6496);
+  background-color: var(--fc-accent-hover);
   text-decoration: none;
 }

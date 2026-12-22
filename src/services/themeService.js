@@ -65,26 +65,31 @@ export function resolveTheme(theme = THEMES.SYSTEM) {
 function generateModeCSS(mode, palette) {
   const isDark = mode === 'dark';
   const {
-    background = isDark ? '#1E1E1E' : '#FFFFFF',
-    primary = '#0D99FF',
-    secondary = isDark ? '#2C2C2C' : '#F0F0F0',
-    accent = '#9747FF',
-    accentSecondary = '#14AE5C',
-    foreground = isDark ? '#F5F5F5' : '#242424',
+    background = isDark ? '#0F111A' : '#F8FAFC',
+    primary = isDark ? '#6366F1' : '#4F46E5',
+    secondary = isDark ? '#161925' : '#FFFFFF',
+    accent = isDark ? '#4F46E5' : '#4338CA',
+    accentSecondary = isDark ? '#10B981' : '#0D9488',
+    foreground = isDark ? '#F8FAFC' : '#0F172A',
   } = palette;
 
   const selector = `[data-theme='${mode}'], :root.${mode}-theme, body.${mode}-theme`;
 
-  // Calculated surfaces and text
-  const surfaceBg = secondary;
+  // Calculated surfaces and text (handles crisp white secondary surfaces cleanly in light mode)
+  const surfaceBg = isDark ? secondary : secondary;
   const cardBg = isDark ? secondary : '#FFFFFF';
+  const subtleBg = isDark ? hexToRgba(foreground, 0.06) : '#F1F5F9';
+  const mutedBg = isDark ? hexToRgba(background, 0.7) : '#E2E8F0';
+  const hoverBg = isDark ? hexToRgba(foreground, 0.09) : '#F1F5F9';
+  const activeBg = isDark ? hexToRgba(foreground, 0.14) : '#E2E8F0';
   const inputBg = isDark ? hexToRgba(background, 0.88) : '#FFFFFF';
-  const tableHeaderBg = isDark ? hexToRgba(background, 0.95) : hexToRgba(secondary, 0.85);
-  const borderCol = isDark ? hexToRgba(foreground, 0.16) : hexToRgba(foreground, 0.14);
-  const borderSubtleCol = isDark ? hexToRgba(foreground, 0.1) : hexToRgba(foreground, 0.08);
-  const textMuted = isDark ? hexToRgba(foreground, 0.62) : hexToRgba(foreground, 0.58);
-  const textSecondary = isDark ? hexToRgba(foreground, 0.82) : hexToRgba(foreground, 0.78);
-  const overlayBg = isDark ? hexToRgba(background, 0.85) : 'rgba(15, 23, 42, 0.45)';
+  const tableHeaderBg = isDark ? hexToRgba(background, 0.95) : '#F8FAFC';
+  const borderCol = isDark ? hexToRgba(foreground, 0.13) : '#E2E8F0';
+  const borderSubtleCol = isDark ? hexToRgba(foreground, 0.08) : '#F1F5F9';
+  const borderStrongCol = isDark ? hexToRgba(foreground, 0.22) : '#CBD5E1';
+  const textMuted = isDark ? hexToRgba(foreground, 0.62) : '#64748B';
+  const textSecondary = isDark ? hexToRgba(foreground, 0.78) : '#64748B';
+  const overlayBg = isDark ? hexToRgba(background, 0.82) : 'rgba(15, 23, 42, 0.45)';
 
   return `
 /* FrameCheck 2.0 - ${mode.toUpperCase()} MODE VARIABLES */
@@ -102,56 +107,63 @@ ${selector} {
   --fc-color-muted-plum: ${secondary};
   --fc-color-dusty-burgundy: ${primary};
   --fc-color-muted-orchid: ${accent};
-  --fc-color-dusty-peach: ${accent};
+  --fc-color-dusty-peach: ${accentSecondary};
   --fc-color-dusty-rose: ${accentSecondary};
 
   /* Surfaces & Backgrounds */
   --fc-bg-app: ${background};
-  --fc-bg-canvas: ${background};
+  --fc-bg-canvas: ${isDark ? background : '#F1F5F9'};
   --fc-bg-surface: ${surfaceBg};
   --fc-bg-elevated: ${cardBg};
-  --fc-bg-muted: ${hexToRgba(secondary, 0.88)};
-  --fc-bg-subtle: ${hexToRgba(secondary, 0.55)};
+  --fc-bg-muted: ${mutedBg};
+  --fc-bg-subtle: ${subtleBg};
   --fc-bg-input: ${inputBg};
-  --fc-bg-hover: ${hexToRgba(primary, 0.16)};
-  --fc-bg-active: ${hexToRgba(primary, 0.28)};
+  --fc-bg-hover: ${hoverBg};
+  --fc-bg-active: ${activeBg};
 
   /* Borders */
   --fc-border: ${borderCol};
   --fc-border-subtle: ${borderSubtleCol};
-  --fc-border-strong: ${hexToRgba(accent, 0.45)};
+  --fc-border-strong: ${borderStrongCol};
   --fc-border-hover: ${accent};
-  --fc-border-focus: ${accent};
+  --fc-border-focus: ${primary};
 
   /* Typography */
   --fc-text-primary: ${foreground};
   --fc-text-secondary: ${textSecondary};
   --fc-text-muted: ${textMuted};
   --fc-text-tertiary: ${hexToRgba(foreground, 0.42)};
-  --fc-text-inverse: ${background};
+  --fc-text-inverse: ${isDark ? background : '#FFFFFF'};
 
   /* Primary Interactive / Action */
   --fc-primary: ${primary};
   --fc-primary-hover: ${accent};
-  --fc-primary-active: ${secondary};
-  --fc-primary-soft: ${hexToRgba(primary, 0.18)};
-  --fc-primary-subtle: ${hexToRgba(primary, 0.1)};
-  --fc-primary-border: ${hexToRgba(primary, 0.5)};
+  --fc-primary-active: ${accent};
+  --fc-primary-soft: ${hexToRgba(primary, isDark ? 0.2 : 0.1)};
+  --fc-primary-subtle: ${hexToRgba(primary, isDark ? 0.12 : 0.06)};
+  --fc-primary-border: ${hexToRgba(primary, isDark ? 0.42 : 0.28)};
   --fc-primary-text: #ffffff;
 
   /* Accent / Highlights / Focus */
-  --fc-accent: ${accent};
+  --fc-accent: ${primary};
   --fc-accent-hover: ${accent};
-  --fc-accent-active: ${secondary};
-  --fc-accent-soft: ${hexToRgba(accent, 0.2)};
-  --fc-accent-subtle: ${hexToRgba(accent, 0.1)};
-  --fc-accent-border: ${hexToRgba(accent, 0.5)};
-  --fc-accent-text: #ffffff;
+  --fc-accent-active: ${accent};
+  --fc-accent-soft: ${hexToRgba(primary, isDark ? 0.2 : 0.1)};
+  --fc-accent-subtle: ${hexToRgba(primary, isDark ? 0.12 : 0.06)};
+  --fc-accent-border: ${hexToRgba(primary, isDark ? 0.42 : 0.28)};
+  --fc-accent-text: ${isDark ? '#C7D2FE' : primary};
+
+  /* Secondary Collaboration Accent (Teal) */
+  --fc-secondary: ${accentSecondary};
+  --fc-secondary-soft: ${hexToRgba(accentSecondary, isDark ? 0.18 : 0.1)};
+  --fc-secondary-border: ${hexToRgba(accentSecondary, isDark ? 0.38 : 0.28)};
+  --fc-secondary-text: ${isDark ? '#5EEAD4' : accentSecondary};
 
   /* Secondary Accent / Badges */
-  --fc-badge-bg: ${hexToRgba(accentSecondary, 0.18)};
-  --fc-badge-border: ${hexToRgba(accentSecondary, 0.45)};
-  --fc-badge-text: ${isDark ? foreground : primary};
+  --fc-highlight: ${accentSecondary};
+  --fc-badge-bg: ${hexToRgba(accentSecondary, isDark ? 0.18 : 0.1)};
+  --fc-badge-border: ${hexToRgba(accentSecondary, isDark ? 0.38 : 0.28)};
+  --fc-badge-text: ${isDark ? foreground : accentSecondary};
 }
 
 /* ==========================================================================
@@ -287,8 +299,8 @@ ${selector} {
 [data-theme='${mode}'] .fc-template-props-grid,
 [data-theme='${mode}'] .fc-template-visual-preview,
 [data-theme='${mode}'] .fc-notification-item {
-  background-color: ${hexToRgba(secondary, isDark ? 0.55 : 0.45)} !important;
-  border-color: ${borderSubtleCol} !important;
+  background-color: ${isDark ? hexToRgba(secondary, 0.55) : '#FFFFFF'} !important;
+  border-color: ${borderCol} !important;
   color: ${foreground} !important;
 }
 
@@ -380,40 +392,45 @@ ${selector} {
   color: #ffffff !important;
 }
 
-/* Secondary Buttons & Interactive Pills */
+/* Secondary Buttons & Interactive Pills (Neutral Surface Styling) */
 [data-theme='${mode}'] .fc-btn-secondary,
 [data-theme='${mode}'] .fc-btn-outline,
-[data-theme='${mode}'] .fc-btn-ghost,
 [data-theme='${mode}'] .fc-btn-subtle,
 [data-theme='${mode}'] .fc-uiv-banner-btn,
 [data-theme='${mode}'] .fc-uiv-back-btn,
 [data-theme='${mode}'] .fc-cmp-back-btn {
-  background-color: ${hexToRgba(accentSecondary, 0.16)} !important;
-  border-color: ${hexToRgba(accentSecondary, 0.5)} !important;
+  background-color: ${isDark ? subtleBg : '#FFFFFF'} !important;
+  border-color: ${borderStrongCol} !important;
   color: ${foreground} !important;
+}
+
+[data-theme='${mode}'] .fc-btn-ghost {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: ${textSecondary} !important;
 }
 
 [data-theme='${mode}'] .fc-btn-secondary:hover:not(:disabled),
 [data-theme='${mode}'] .fc-btn-outline:hover:not(:disabled),
+[data-theme='${mode}'] .fc-btn-ghost:hover:not(:disabled),
 [data-theme='${mode}'] .fc-uiv-banner-btn:hover,
 [data-theme='${mode}'] .fc-uiv-back-btn:hover,
 [data-theme='${mode}'] .fc-cmp-back-btn:hover {
-  background-color: ${accentSecondary} !important;
-  border-color: ${accentSecondary} !important;
-  color: #ffffff !important;
+  background-color: ${subtleBg} !important;
+  border-color: ${borderStrongCol} !important;
+  color: ${foreground} !important;
 }
 
-/* Badges & Tags */
-[data-theme='${mode}'] .fc-badge,
+/* Neutral & Theme-Derived Badges (Semantic badges preserve their own status colors) */
+[data-theme='${mode}'] .fc-badge-neutral,
 [data-theme='${mode}'] .fc-shortcuts-category-tag,
 [data-theme='${mode}'] .fc-template-builtin-tag,
 [data-theme='${mode}'] .fc-template-custom-tag,
 [data-theme='${mode}'] .fc-export-version-badge,
-[data-theme='${mode}'] .fc-role-badge,
-[data-theme='${mode}'] .fc-batch-status-pill {
-  background-color: ${hexToRgba(accentSecondary, 0.18)} !important;
-  border-color: ${hexToRgba(accentSecondary, 0.4)} !important;
-  color: ${foreground} !important;
+[data-theme='${mode}'] .fc-role-badge {
+  background-color: ${subtleBg} !important;
+  border-color: ${borderCol} !important;
+  color: ${textSecondary} !important;
 }
 
 /* Form Inputs */
@@ -498,10 +515,11 @@ ${selector} {
   background: ${background} !important;
 }
 [data-theme='${mode}'] ::-webkit-scrollbar-thumb {
-  background: ${hexToRgba(secondary, 0.9)} !important;
+  background: ${borderStrongCol} !important;
+  border-radius: 4px;
 }
 [data-theme='${mode}'] ::-webkit-scrollbar-thumb:hover {
-  background: ${accent} !important;
+  background: ${primary} !important;
 }
 `;
 }
@@ -518,12 +536,12 @@ export function generateGlobalThemeCSS(themeOrPalette, activeMode = 'dark') {
 
   const darkPalette = themeOrPalette.dark || themeOrPalette;
   const lightPalette = themeOrPalette.light || {
-    background: '#FFFFFF',
-    primary: darkPalette.primary || '#0D99FF',
-    secondary: '#F0F0F0',
-    accent: darkPalette.accent || '#9747FF',
-    accentSecondary: darkPalette.accentSecondary || '#14AE5C',
-    foreground: '#242424',
+    background: '#F8FAFC',
+    primary: darkPalette.primary || '#4F46E5',
+    secondary: '#FFFFFF',
+    accent: darkPalette.accent || '#4338CA',
+    accentSecondary: darkPalette.accentSecondary || '#0D9488',
+    foreground: '#0F172A',
   };
 
   const activePalette = activeMode === 'light' ? lightPalette : darkPalette;
@@ -544,10 +562,10 @@ body {
   --fc-color-accent-secondary: ${activePalette.accentSecondary};
   --fc-color-foreground: ${activePalette.foreground};
   --fc-bg-app: ${activePalette.background};
-  --fc-bg-canvas: ${activePalette.background};
+  --fc-bg-canvas: ${activeMode === 'light' ? '#F1F5F9' : activePalette.background};
   --fc-bg-surface: ${activePalette.secondary};
   --fc-primary: ${activePalette.primary};
-  --fc-accent: ${activePalette.accent};
+  --fc-accent: ${activePalette.primary};
   --fc-text-primary: ${activePalette.foreground};
 }
 
@@ -597,12 +615,12 @@ export function applyGlobalThemeToDOM(colorsOrTheme, mode = 'dark') {
   // Resolve palette for current mode and bind custom properties inline
   const dark = colorsOrTheme.dark || colorsOrTheme;
   const light = colorsOrTheme.light || {
-    background: '#FFFFFF',
-    primary: dark.primary || '#0D99FF',
-    secondary: '#F0F0F0',
-    accent: dark.accent || '#9747FF',
-    accentSecondary: dark.accentSecondary || '#14AE5C',
-    foreground: '#242424',
+    background: '#F8FAFC',
+    primary: dark.primary || '#4F46E5',
+    secondary: '#FFFFFF',
+    accent: dark.accent || '#4338CA',
+    accentSecondary: dark.accentSecondary || '#0D9488',
+    foreground: '#0F172A',
   };
   const activePalette = resolvedMode === 'light' ? light : dark;
 
@@ -614,10 +632,10 @@ export function applyGlobalThemeToDOM(colorsOrTheme, mode = 'dark') {
     '--fc-color-accent-secondary': activePalette.accentSecondary,
     '--fc-color-foreground': activePalette.foreground,
     '--fc-bg-app': activePalette.background,
-    '--fc-bg-canvas': activePalette.background,
+    '--fc-bg-canvas': resolvedMode === 'light' ? '#F1F5F9' : activePalette.background,
     '--fc-bg-surface': activePalette.secondary,
     '--fc-primary': activePalette.primary,
-    '--fc-accent': activePalette.accent,
+    '--fc-accent': activePalette.primary,
     '--fc-text-primary': activePalette.foreground,
   };
 
@@ -652,7 +670,7 @@ export function getStoredTheme(userId = 'guest') {
     console.warn('[themeService] Failed reading stored appearance mode:', err);
   }
 
-  return THEMES.SYSTEM;
+  return THEMES.DARK;
 }
 
 /**

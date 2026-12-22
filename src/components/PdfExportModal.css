@@ -5,9 +5,9 @@
 
 /* Progress Card for Multi-Image Generation */
 .fc-pdf-progress-card {
-  background-color: rgba(123, 70, 100, 0.2);
-  border: 1px solid rgba(159, 100, 150, 0.35);
-  border-radius: 8px;
+  background-color: var(--fc-primary-soft);
+  border: 1px solid var(--fc-primary-border);
+  border-radius: var(--fc-radius-md, 8px);
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
@@ -27,20 +27,20 @@
 .fc-pdf-progress-count {
   font-family: var(--fc-font-mono, monospace);
   font-size: 11.5px;
-  color: var(--fc-highlight);
+  color: var(--fc-primary);
 }
 
 .fc-pdf-progress-bar-track {
   width: 100%;
   height: 6px;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--fc-border);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .fc-pdf-progress-bar-fill {
   height: 100%;
-  background-color: var(--fc-highlight);
+  background-color: var(--fc-primary);
   border-radius: 999px;
   transition: width 0.2s ease-in-out;
 }
@@ -55,9 +55,9 @@
 
 /* PDF Content Options List */
 .fc-pdf-options-list {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-md, 8px);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;

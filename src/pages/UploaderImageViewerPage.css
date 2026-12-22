@@ -254,9 +254,9 @@
 }
 
 .fc-uiv-icon-btn-active {
-  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18));
-  border-color: var(--fc-accent-border, rgba(159, 100, 150, 0.4));
-  color: var(--fc-accent, #7B4664);
+  background-color: var(--fc-primary-soft);
+  border-color: var(--fc-primary-border);
+  color: var(--fc-primary);
 }
 
 /* --------------------------------------------------------------------------
@@ -400,14 +400,14 @@
 }
 
 .fc-uiv-thumb-card:focus-visible {
-  border-color: var(--fc-accent, #9F6496);
-  box-shadow: 0 0 0 2px rgba(159, 100, 150, 0.25);
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
 }
 
 .fc-uiv-thumb-selected {
-  border-color: var(--fc-accent, #7B4664) !important;
-  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18)) !important;
-  box-shadow: 0 0 0 1px var(--fc-accent, #7B4664);
+  border-color: var(--fc-primary) !important;
+  background-color: var(--fc-primary-soft) !important;
+  box-shadow: 0 0 0 1px var(--fc-primary);
 }
 
 .fc-uiv-thumb-media {
@@ -565,8 +565,8 @@
 .fc-uiv-stage-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid var(--fc-border, #cbd5e1);
-  border-top-color: var(--fc-accent, #D39180);
+  border: 3px solid var(--fc-border);
+  border-top-color: var(--fc-primary);
   border-radius: 50%;
   animation: fc-uiv-spin 0.8s linear infinite;
 }
@@ -618,14 +618,14 @@
 }
 
 .fc-uiv-btn-replace {
-  background-color: var(--fc-accent, #7B4664);
+  background-color: var(--fc-primary);
   color: #ffffff;
   border: 1px solid transparent;
 }
 
 .fc-uiv-btn-replace:hover {
-  background-color: var(--fc-primary-hover, #9F6496);
-  box-shadow: 0 2px 8px rgba(123, 70, 100, 0.3);
+  background-color: var(--fc-primary-hover);
+  box-shadow: var(--fc-shadow-sm);
 }
 
 .fc-uiv-btn-versions {
@@ -751,13 +751,13 @@
 }
 
 .fc-uiv-btn-references-active {
-  background-color: var(--fc-accent-soft, rgba(159, 100, 150, 0.18)) !important;
-  color: var(--fc-accent, #7B4664) !important;
-  border-color: var(--fc-accent, #7B4664) !important;
+  background-color: var(--fc-primary-soft) !important;
+  color: var(--fc-primary) !important;
+  border-color: var(--fc-primary) !important;
 }
 
 .fc-uiv-badge-count-ref {
-  background-color: var(--fc-accent, #7B4664) !important;
+  background-color: var(--fc-primary) !important;
   color: #ffffff !important;
   border-color: transparent !important;
   font-size: 10px;

@@ -78,7 +78,7 @@
 
 .fc-wb-color-swatch-sm.active {
   transform: scale(1.3);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--fc-primary, #7B4664);
+  box-shadow: 0 0 0 2px var(--fc-bg-surface), 0 0 0 3px var(--fc-primary);
 }
 
 .fc-prop-btn-swatch {
@@ -98,9 +98,9 @@
 }
 
 .fc-prop-btn-swatch.active-transparent {
-  border-color: var(--fc-primary, #7B4664);
-  color: var(--fc-primary, #7B4664);
-  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.15));
+  border-color: var(--fc-primary);
+  color: var(--fc-primary);
+  background-color: var(--fc-primary-soft);
 }
 
 .fc-prop-btn {
@@ -125,9 +125,9 @@
 }
 
 .fc-prop-btn.active {
-  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.18));
-  color: var(--fc-primary, #7B4664);
-  border-color: var(--fc-primary-border, rgba(159, 100, 150, 0.4));
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  border-color: var(--fc-primary-border);
 }
 
 .fc-prop-select {
@@ -189,10 +189,10 @@
 }
 
 .fc-wb-tool-btn.active {
-  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.18));
-  color: var(--fc-primary, #7B4664);
-  border-color: var(--fc-primary-border, rgba(159, 100, 150, 0.4));
-  box-shadow: 0 1px 3px rgba(123, 70, 100, 0.2);
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  border-color: var(--fc-primary-border);
+  box-shadow: 0 1px 3px var(--fc-primary-soft);
 }
 
 .fc-wb-tool-btn:disabled {
@@ -245,7 +245,7 @@
 
 .fc-wb-color-swatch.active {
   transform: scale(1.25);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--fc-primary, #7B4664);
+  box-shadow: 0 0 0 2px var(--fc-bg-surface), 0 0 0 4px var(--fc-primary);
 }
 
 .fc-wb-readonly-badge {
@@ -307,13 +307,13 @@
 }
 
 .fc-dropdown-item:hover {
-  background-color: var(--fc-bg-subtle, #f1f5f9);
-  color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-bg-subtle);
+  color: var(--fc-primary);
 }
 
 .fc-dropdown-item.active {
-  background-color: var(--fc-primary-soft, rgba(159, 100, 150, 0.15));
-  color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary-soft);
+  color: var(--fc-primary);
   font-weight: 600;
 }
 

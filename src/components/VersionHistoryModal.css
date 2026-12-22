@@ -146,8 +146,8 @@
 }
 
 .fc-vhm-item:hover {
-  border-color: var(--fc-border-strong, #cbd5e1);
-  background-color: #f8fafc;
+  border-color: var(--fc-border-strong);
+  background-color: var(--fc-bg-hover);
 }
 
 .fc-vhm-item-selected {

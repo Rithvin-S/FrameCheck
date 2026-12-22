@@ -8,7 +8,7 @@
   position: fixed;
   inset: 0;
   z-index: 10050;
-  background-color: rgba(12, 4, 32, 0.8);
+  background-color: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -32,10 +32,10 @@
   width: 100%;
   max-width: 520px;
   max-height: calc(100vh - 36px);
-  background-color: var(--fc-bg-elevated);
+  background-color: var(--fc-bg-surface);
   border: 1px solid var(--fc-border);
-  border-radius: var(--fc-radius-xl, 14px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: var(--fc-radius-lg, 12px);
+  box-shadow: var(--fc-shadow-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -62,7 +62,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--fc-border);
   background-color: var(--fc-bg-subtle);
   flex-shrink: 0;
 }
@@ -135,9 +135,9 @@
 
 /* Target Image Info Card */
 .fc-export-info-card {
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-sm, 8px);
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
@@ -193,15 +193,15 @@
 }
 
 .fc-export-notice-success {
-  background-color: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background-color: var(--fc-success-soft);
+  color: var(--fc-success-text);
+  border: 1px solid var(--fc-success-border);
 }
 
 .fc-export-notice-error {
-  background-color: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: var(--fc-danger-soft);
+  color: var(--fc-danger-text);
+  border: 1px solid var(--fc-danger-border);
 }
 
 /* Form Groups */
@@ -238,9 +238,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-sm, 8px);
+  background-color: var(--fc-bg-surface);
   cursor: pointer;
   transition: all 140ms ease;
   user-select: none;
@@ -314,9 +314,9 @@
 
 /* Annotation Visibility Options */
 .fc-export-annotation-options {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background-color: var(--fc-bg-subtle);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-sm, 8px);
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
@@ -365,7 +365,7 @@
   cursor: pointer;
   height: 5px;
   border-radius: 3px;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--fc-border-strong);
 }
 
 .fc-export-quality-legend {
@@ -384,7 +384,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--fc-border);
   margin-top: 2px;
 }
 

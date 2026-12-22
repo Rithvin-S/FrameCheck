@@ -144,10 +144,10 @@ function renderBadge({
     warning: '⚠️',
   };
   const stampConfig = {
-    priority: { icon: '⚡', label: 'Priority', color: '#ef4444' },
-    warning: { icon: '⚠️', label: 'Warning', color: '#f59e0b' },
-    suggestion: { icon: '💡', label: 'Suggestion', color: '#06b6d4' },
-    issue: { icon: '🪲', label: 'Issue', color: '#8b5cf6' },
+    priority: { icon: '⚡', label: 'Priority', color: '#DC2626', bgColor: '#FEE2E2', textColor: '#991B1B' },
+    warning: { icon: '⚠️', label: 'Warning', color: '#D97706', bgColor: '#FFF1A6', textColor: '#713F12' },
+    suggestion: { icon: '💡', label: 'Suggestion', color: '#2563EB', bgColor: '#DCEBFF', textColor: '#1E40AF' },
+    issue: { icon: '🪲', label: 'Issue', color: '#DC2626', bgColor: '#FEE2E2', textColor: '#991B1B' },
   };
   const markerGlyph = marker ? markerIconMap[marker] || '★' : null;
   const stampInfo = stamp ? stampConfig[stamp] : null;
@@ -4888,10 +4888,10 @@ export function AnnotationLayer({
             const pinPathD = `M ${px.cxPx} ${px.cyPx} C ${px.cxPx - 5} ${px.cyPx - 9}, ${px.cxPx - 14} ${px.cyPx - 16}, ${px.cxPx - 14} ${px.cyPx - 26} A 14 14 0 1 1 ${px.cxPx + 14} ${px.cyPx - 26} C ${px.cxPx + 14} ${px.cyPx - 16}, ${px.cxPx + 5} ${px.cyPx - 9}, ${px.cxPx} ${px.cyPx} Z`;
 
             const stampConfig = {
-              priority: { icon: '⚡', label: 'Priority', color: '#ef4444' },
-              warning: { icon: '⚠️', label: 'Warning', color: '#f59e0b' },
-              suggestion: { icon: '💡', label: 'Suggestion', color: '#06b6d4' },
-              issue: { icon: '🪲', label: 'Issue', color: '#8b5cf6' },
+              priority: { icon: '⚡', label: 'Priority', color: '#DC2626' },
+              warning: { icon: '⚠️', label: 'Warning', color: '#D97706' },
+              suggestion: { icon: '💡', label: 'Suggestion', color: '#2563EB' },
+              issue: { icon: '🪲', label: 'Issue', color: '#DC2626' },
             };
             const stampInfo = ann.style?.stamp ? stampConfig[ann.style.stamp] : null;
 

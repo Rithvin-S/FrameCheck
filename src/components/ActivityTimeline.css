@@ -51,14 +51,14 @@
 }
 
 .fc-activity-filter-chip-active {
-  background-color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary, #4F46E5);
   color: #ffffff;
-  border-color: var(--fc-primary, #7B4664);
+  border-color: var(--fc-primary, #4F46E5);
   font-weight: 600;
 }
 
 .fc-activity-filter-chip-active:hover {
-  background-color: var(--fc-primary-hover, #9F6496);
+  background-color: var(--fc-primary-hover, #4338CA);
   color: #ffffff;
 }
 
@@ -119,10 +119,10 @@
 }
 
 .fc-activity-item:hover {
-  border-color: var(--fc-primary, #9F6496);
+  border-color: var(--fc-primary, #4F46E5);
   background-color: var(--fc-bg-subtle);
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--fc-shadow-xs);
 }
 
 .fc-activity-item-static {
@@ -217,15 +217,15 @@
 }
 
 .fc-activity-target-pill-image {
-  background-color: rgba(123, 70, 100, 0.08);
-  border-color: rgba(123, 70, 100, 0.25);
-  color: var(--fc-primary, #7B4664);
+  background-color: var(--fc-primary-soft, rgba(79, 70, 229, 0.1));
+  border-color: var(--fc-primary-border, rgba(79, 70, 229, 0.28));
+  color: var(--fc-primary, #4F46E5);
 }
 
 .fc-activity-target-pill-whiteboard {
-  background-color: rgba(147, 51, 234, 0.08);
-  border-color: rgba(147, 51, 234, 0.25);
-  color: #9333ea;
+  background-color: var(--fc-secondary-soft, rgba(13, 148, 136, 0.1));
+  border-color: var(--fc-secondary-border, rgba(13, 148, 136, 0.28));
+  color: var(--fc-secondary-text, #0D9488);
 }
 
 .fc-activity-snippet {
@@ -362,8 +362,8 @@
 }
 
 .fc-activity-actor-select:focus {
-  border-color: var(--fc-primary, #9F6496);
-  box-shadow: 0 0 0 1.5px rgba(159, 100, 150, 0.2);
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
 }
 
 .fc-activity-reset-actor-btn {

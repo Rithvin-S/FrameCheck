@@ -61,7 +61,7 @@
 }
 
 .fc-ref-filter-tab-active .fc-ref-tab-badge {
-  background-color: #dbeafe;
+  background-color: var(--fc-primary-soft);
   color: var(--fc-accent);
 }
 

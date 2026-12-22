@@ -1120,9 +1120,9 @@
 }
 
 .rating-aa {
-  background-color: rgba(13, 153, 255, 0.2);
-  color: #0d99ff;
-  border: 1px solid rgba(13, 153, 255, 0.4);
+  background-color: var(--fc-info-soft);
+  color: var(--fc-info);
+  border: 1px solid var(--fc-info-border);
 }
 
 .rating-aa-large {

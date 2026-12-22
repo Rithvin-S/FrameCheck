@@ -7,113 +7,137 @@
 
 :root {
    /* ------------------------------------------------------------------------
-     FrameCheck 2.0 — Authoritative Global Six-Color Palette (Admin-Managed)
-     - Primary Background: Main dark backgrounds and base surfaces
-     - Secondary Surface: Panels, cards, sidebars, toolbars, elevated surfaces
-     - Primary Interactive: Primary buttons, selected states, key interactive controls
-     - Hover / Active Indicator: Hover states, active borders, focus rings
-     - Accent / Highlight: Important highlights, subtle accents, notification badges
-     - Secondary Accent: Secondary buttons, tags, decorative elements
-     - Foreground: High-contrast typography and subtle borders
+     FrameCheck 2.0 — SaaS Design Tokens (Indigo & Slate + Dual-Palette Sync)
+     - Primary: Indigo (#4F46E5) / Hover: Dark Indigo (#4338CA)
+     - Secondary: Teal (#0D9488)
+     - Light Surface Defaults: Off White (#F8FAFC) bg, White (#FFFFFF) cards
      ------------------------------------------------------------------------ */
-   --fc-color-bg: #0C0420;
-   --fc-color-primary: #7B4664;
-   --fc-color-secondary: #5D3C64;
-   --fc-color-accent: #9F6496;
-   --fc-color-accent-secondary: #BA6E8F;
-   --fc-color-foreground: #D39180;
+   --fc-color-bg: #F8FAFC;
+   --fc-color-primary: #4F46E5;
+   --fc-color-secondary: #FFFFFF;
+   --fc-color-accent: #4338CA;
+   --fc-color-accent-secondary: #0D9488;
+   --fc-color-foreground: #0F172A;
 
    /* Backward Compatibility Aliases (bound directly to active theme colors) */
-   --fc-color-midnight-plum: var(--fc-color-bg, #0C0420);
-   --fc-color-muted-plum: var(--fc-color-secondary, #5D3C64);
-   --fc-color-dusty-burgundy: var(--fc-color-primary, #7B4664);
-   --fc-color-muted-orchid: var(--fc-color-accent, #9F6496);
-   --fc-color-dusty-peach: var(--fc-highlight, #D39180);
-   --fc-color-dusty-rose: var(--fc-color-accent-secondary, #BA6E8F);
+   --fc-color-midnight-plum: var(--fc-color-bg, #F8FAFC);
+   --fc-color-muted-plum: var(--fc-color-secondary, #FFFFFF);
+   --fc-color-dusty-burgundy: var(--fc-color-primary, #4F46E5);
+   --fc-color-muted-orchid: var(--fc-color-accent, #4338CA);
+   --fc-color-dusty-peach: var(--fc-color-accent-secondary, #0D9488);
+   --fc-color-dusty-rose: var(--fc-color-accent-secondary, #0D9488);
 
    /* ------------------------------------------------------------------------
-     1. Surface & Background Palette (Default Fallbacks bound to active theme)
+     1. Surface & Background Palette (Clean SaaS Light Defaults)
      ------------------------------------------------------------------------ */
-   --fc-bg-app: var(--fc-color-bg, #0C0420);
-   --fc-bg-surface: var(--fc-color-secondary, #5D3C64);
-   --fc-bg-subtle: rgba(255, 255, 255, 0.08);
-   --fc-bg-muted: rgba(0, 0, 0, 0.25);
-   --fc-bg-canvas: var(--fc-color-bg, #0C0420);
-   --fc-bg-elevated: var(--fc-color-secondary, #5D3C64);
-   --fc-bg-input: rgba(0, 0, 0, 0.35);
-   --fc-bg-hover: rgba(255, 255, 255, 0.12);
-   --fc-bg-active: rgba(255, 255, 255, 0.18);
+   --fc-bg-app: var(--fc-color-bg, #F8FAFC);
+   --fc-bg-surface: var(--fc-color-secondary, #FFFFFF);
+   --fc-bg-subtle: #F1F5F9;
+   --fc-bg-muted: #E2E8F0;
+   --fc-bg-canvas: #F1F5F9;
+   --fc-bg-elevated: #FFFFFF;
+   --fc-bg-input: #FFFFFF;
+   --fc-bg-hover: #F1F5F9;
+   --fc-bg-active: #E2E8F0;
 
    /* ------------------------------------------------------------------------
      2. Border System
      ------------------------------------------------------------------------ */
-   --fc-border: rgba(242, 233, 216, 0.16);
-   --fc-border-subtle: rgba(242, 233, 216, 0.1);
-   --fc-border-strong: rgba(242, 140, 24, 0.45);
-   --fc-border-hover: var(--fc-color-accent, #F28C18);
-   --fc-border-focus: var(--fc-color-accent, #F28C18);
+   --fc-border: #E2E8F0;
+   --fc-border-subtle: #F1F5F9;
+   --fc-border-strong: #CBD5E1;
+   --fc-border-hover: #94A3B8;
+   --fc-border-focus: var(--fc-primary, #4F46E5);
 
    /* ------------------------------------------------------------------------
      3. Typography Colors
      ------------------------------------------------------------------------ */
-   --fc-text-primary: var(--fc-color-foreground, #F2E9D8);
-   --fc-text-secondary: rgba(242, 233, 216, 0.82);
-   --fc-text-muted: rgba(242, 233, 216, 0.62);
-   --fc-text-tertiary: rgba(242, 233, 216, 0.42);
-   --fc-text-inverse: var(--fc-color-bg, #0B2F31);
+   --fc-text-primary: var(--fc-color-foreground, #0F172A);
+   --fc-text-secondary: #64748B;
+   --fc-text-muted: #64748B;
+   --fc-text-tertiary: #94A3B8;
+   --fc-text-inverse: #FFFFFF;
 
    /* ------------------------------------------------------------------------
-     4. Brand Accent System (Dynamic Role Mapping)
+     4. Brand Accent System (Indigo Primary + Teal Collaboration Accent)
      ------------------------------------------------------------------------ */
-   --fc-accent: var(--fc-color-accent, #F28C18);
-   --fc-accent-hover: var(--fc-color-accent, #F28C18);
-   --fc-accent-active: var(--fc-color-secondary, #5A6B3D);
-   --fc-accent-soft: rgba(20, 115, 110, 0.22);
-   --fc-accent-subtle: rgba(20, 115, 110, 0.12);
-   --fc-accent-border: rgba(242, 140, 24, 0.45);
-   --fc-accent-text: var(--fc-color-foreground, #F2E9D8);
+   --fc-primary: var(--fc-color-primary, #4F46E5);
+   --fc-primary-hover: var(--fc-color-accent, #4338CA);
+   --fc-primary-active: #3730A3;
+   --fc-primary-soft: rgba(79, 70, 229, 0.1);
+   --fc-primary-subtle: rgba(79, 70, 229, 0.06);
+   --fc-primary-border: rgba(79, 70, 229, 0.28);
+   --fc-primary-text: #FFFFFF;
 
-   --fc-primary: var(--fc-color-primary, #14736E);
-   --fc-primary-hover: var(--fc-color-accent, #F28C18);
-   --fc-primary-soft: rgba(20, 115, 110, 0.22);
-   --fc-primary-border: rgba(20, 115, 110, 0.5);
-   --fc-primary-text: #ffffff;
+   --fc-accent: var(--fc-color-primary, #4F46E5);
+   --fc-accent-hover: var(--fc-color-accent, #4338CA);
+   --fc-accent-active: #3730A3;
+   --fc-accent-soft: rgba(79, 70, 229, 0.1);
+   --fc-accent-subtle: rgba(79, 70, 229, 0.06);
+   --fc-accent-border: rgba(79, 70, 229, 0.28);
+   --fc-accent-text: #4F46E5;
 
-   --fc-highlight: var(--fc-color-accent, #F28C18);
-   --fc-badge-bg: rgba(246, 130, 61, 0.22);
-   --fc-badge-border: rgba(246, 130, 61, 0.45);
-   --fc-badge-text: var(--fc-color-foreground, #F2E9D8);
+   --fc-secondary: var(--fc-color-accent-secondary, #0D9488);
+   --fc-secondary-soft: rgba(13, 148, 136, 0.1);
+   --fc-secondary-border: rgba(13, 148, 136, 0.28);
+   --fc-secondary-text: #0F766E;
+
+   --fc-highlight: var(--fc-color-accent-secondary, #0D9488);
+   --fc-badge-bg: rgba(13, 148, 136, 0.1);
+   --fc-badge-border: rgba(13, 148, 136, 0.28);
+   --fc-badge-text: #0F766E;
 
    /* ------------------------------------------------------------------------
-     5. Semantic Status & Role Palette
+     5. Semantic Status & Annotation Category Pastel Palette
      ------------------------------------------------------------------------ */
    /* Danger / Error / Rejected */
-   --fc-danger: #dc2626;
-   --fc-danger-hover: #b91c1c;
-   --fc-danger-soft: #fef2f2;
-   --fc-danger-border: #fecaca;
-   --fc-danger-text: #b91c1c;
+   --fc-danger: #DC2626;
+   --fc-danger-hover: #B91C1C;
+   --fc-danger-soft: #FEF2F2;
+   --fc-danger-border: #FECACA;
+   --fc-danger-text: #B91C1C;
 
    /* Success / Approved / Completed */
-   --fc-success: #15803d;
-   --fc-success-hover: #166534;
-   --fc-success-soft: #f0fdf4;
-   --fc-success-border: #bbf7d0;
-   --fc-success-text: #15803d;
+   --fc-success: #16A34A;
+   --fc-success-hover: #15803D;
+   --fc-success-soft: #F0FDF4;
+   --fc-success-border: #BBF7D0;
+   --fc-success-text: #15803D;
 
    /* Warning / In Review / Attention */
-   --fc-warning: #b45309;
-   --fc-warning-hover: #92400e;
-   --fc-warning-soft: #fffbeb;
-   --fc-warning-border: #fde68a;
-   --fc-warning-text: #b45309;
+   --fc-warning: #D97706;
+   --fc-warning-hover: #B45309;
+   --fc-warning-soft: #FFFBEB;
+   --fc-warning-border: #FDE68A;
+   --fc-warning-text: #B45309;
 
    /* Info / Guidance / Onboarding */
-   --fc-info: #0284c7;
-   --fc-info-hover: #0369a1;
-   --fc-info-soft: #f0f9ff;
-   --fc-info-border: #bae6fd;
-   --fc-info-text: #0369a1;
+   --fc-info: #2563EB;
+   --fc-info-hover: #1D4ED8;
+   --fc-info-soft: #EFF6FF;
+   --fc-info-border: #BFDBFE;
+   --fc-info-text: #1D4ED8;
+
+   /* Annotation Category Color Tokens (WCAG AA Foreground Contrast on Pastel) */
+   --fc-ann-cat-comment-bg: #FFF1A6;
+   --fc-ann-cat-comment-border: #FACC15;
+   --fc-ann-cat-comment-text: #713F12;
+
+   --fc-ann-cat-suggestion-bg: #DCEBFF;
+   --fc-ann-cat-suggestion-border: #93C5FD;
+   --fc-ann-cat-suggestion-text: #1E40AF;
+
+   --fc-ann-cat-approved-bg: #DCFCE7;
+   --fc-ann-cat-approved-border: #86EFAC;
+   --fc-ann-cat-approved-text: #166534;
+
+   --fc-ann-cat-issue-bg: #FEE2E2;
+   --fc-ann-cat-issue-border: #FCA5A5;
+   --fc-ann-cat-issue-text: #991B1B;
+
+   --fc-ann-cat-question-bg: #F3E8FF;
+   --fc-ann-cat-question-border: #D8B4FE;
+   --fc-ann-cat-question-text: #6B21A8;
 
    /* ------------------------------------------------------------------------
      6. Typography Scale & Weights
@@ -123,19 +147,21 @@
    --fc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
    /* Type Scale */
-   --fc-text-xs: 11px;
-   --fc-text-sm: 12.5px;
+   --fc-text-xs: 12px;
+   --fc-text-sm: 13px;
    --fc-text-base: 14px;
    --fc-text-md: 15px;
-   --fc-text-lg: 17px;
-   --fc-text-xl: 20px;
+   --fc-text-lg: 16px;
+   --fc-text-xl: 19px;
    --fc-text-2xl: 24px;
-   --fc-text-3xl: 30px;
+   --fc-text-3xl: 28px;
 
    /* Font Weights */
    --fc-font-weight-regular: 400;
    --fc-font-weight-medium: 500;
+   --fc-font-weight-btn: 550;
    --fc-font-weight-semibold: 600;
+   --fc-font-weight-display: 650;
    --fc-font-weight-bold: 700;
 
    /* Line Heights */
@@ -171,33 +197,33 @@
    --fc-space-x: 32px;
 
    /* ------------------------------------------------------------------------
-     8. Radii System
+     8. Radii System (Clean SaaS 8–12px Cards/Containers)
      ------------------------------------------------------------------------ */
    --fc-radius-xs: 4px;
-   --fc-radius-sm: 6px;
-   --fc-radius-md: 8px;
+   --fc-radius-sm: 8px;
+   --fc-radius-md: 10px;
    --fc-radius-lg: 12px;
-   --fc-radius-xl: 16px;
+   --fc-radius-xl: 14px;
    --fc-radius-full: 9999px;
 
    /* ------------------------------------------------------------------------
-     9. Realistic, Restrained Shadow System (Linear / Figma / Vercel Style)
+     9. Restrained Shadow System (Very Subtle SaaS Depth)
      ------------------------------------------------------------------------ */
    --fc-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
    --fc-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-   --fc-shadow-md: 0 4px 8px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
-   --fc-shadow-lg: 0 12px 20px -3px rgba(15, 23, 42, 0.09), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
-   --fc-shadow-xl: 0 20px 28px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -4px rgba(15, 23, 42, 0.04);
-   --fc-shadow-popover: 0 10px 25px -4px rgba(15, 23, 42, 0.12), 0 4px 8px -2px rgba(15, 23, 42, 0.05);
-   --fc-shadow-inner: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+   --fc-shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
+   --fc-shadow-lg: 0 10px 20px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+   --fc-shadow-xl: 0 18px 28px -6px rgba(15, 23, 42, 0.1), 0 8px 10px -4px rgba(15, 23, 42, 0.04);
+   --fc-shadow-popover: 0 10px 24px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+   --fc-shadow-inner: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 
    /* ------------------------------------------------------------------------
      10. Standard Control Heights
      ------------------------------------------------------------------------ */
-   --fc-control-height-xs: 24px;
-   --fc-control-height-sm: 28px;
-   --fc-control-height-md: 32px;
-   --fc-control-height-lg: 40px;
+   --fc-control-height-xs: 26px;
+   --fc-control-height-sm: 30px;
+   --fc-control-height-md: 36px;
+   --fc-control-height-lg: 42px;
 
    /* ------------------------------------------------------------------------
      11. Layering / Z-Index Scale
@@ -215,85 +241,90 @@
 }
 
 /* ==========================================================================
-   Dark Mode Palette Overrides (FrameCheck 2.0 Authoritative Six-Color System)
+   Dark Mode Palette Overrides (Indigo + Slate + Teal Collaboration Accents)
    ========================================================================== */
 [data-theme='dark'],
 :root.dark-theme,
 body.dark-theme {
-   /* Surfaces mapped to active theme */
-   --fc-bg-app: var(--fc-color-bg, #0C0420);
-   --fc-bg-canvas: var(--fc-color-bg, #0C0420);
-   --fc-bg-surface: var(--fc-color-secondary, #5D3C64);
-   --fc-bg-elevated: var(--fc-color-secondary, #5D3C64);
-   --fc-bg-muted: var(--fc-color-secondary, #5D3C64);
-   --fc-bg-subtle: rgba(255, 255, 255, 0.08);
-   --fc-bg-input: rgba(0, 0, 0, 0.35);
-   --fc-bg-hover: rgba(255, 255, 255, 0.12);
-   --fc-bg-active: rgba(255, 255, 255, 0.18);
+   /* Surfaces mapped to Studio Dark Indigo-Slate palette */
+   --fc-bg-app: var(--fc-color-bg, #0F111A);
+   --fc-bg-canvas: var(--fc-color-bg, #0F111A);
+   --fc-bg-surface: var(--fc-color-secondary, #161925);
+   --fc-bg-elevated: #1C202E;
+   --fc-bg-muted: rgba(15, 17, 26, 0.72);
+   --fc-bg-subtle: rgba(255, 255, 255, 0.05);
+   --fc-bg-input: rgba(15, 17, 26, 0.85);
+   --fc-bg-hover: rgba(255, 255, 255, 0.08);
+   --fc-bg-active: rgba(255, 255, 255, 0.14);
 
    /* Borders */
-   --fc-border: rgba(255, 255, 255, 0.12);
-   --fc-border-subtle: rgba(255, 255, 255, 0.08);
-   --fc-border-strong: rgba(255, 255, 255, 0.22);
-   --fc-border-hover: var(--fc-color-accent, #9F6496);
-   --fc-border-focus: var(--fc-color-accent, #9F6496);
+   --fc-border: rgba(255, 255, 255, 0.09);
+   --fc-border-subtle: rgba(255, 255, 255, 0.05);
+   --fc-border-strong: rgba(255, 255, 255, 0.16);
+   --fc-border-hover: var(--fc-color-primary, #6366F1);
+   --fc-border-focus: var(--fc-color-primary, #6366F1);
 
    /* Typography colors */
-   --fc-text-primary: var(--fc-color-foreground, #fcf9fb);
-   --fc-text-secondary: rgba(255, 255, 255, 0.82);
-   --fc-text-muted: rgba(255, 255, 255, 0.6);
-   --fc-text-tertiary: rgba(255, 255, 255, 0.38);
-   --fc-text-inverse: var(--fc-color-bg, #0C0420);
+   --fc-text-primary: var(--fc-color-foreground, #F8FAFC);
+   --fc-text-secondary: #94A3B8;
+   --fc-text-muted: #64748B;
+   --fc-text-tertiary: rgba(248, 250, 252, 0.42);
+   --fc-text-inverse: var(--fc-color-bg, #0F111A);
 
    /* Brand accent & Primary interactive controls */
-   --fc-accent: var(--fc-color-accent, #9F6496);
-   --fc-accent-hover: var(--fc-color-accent, #9F6496);
-   --fc-accent-active: var(--fc-color-secondary, #5D3C64);
-   --fc-accent-soft: rgba(255, 255, 255, 0.12);
-   --fc-accent-subtle: rgba(255, 255, 255, 0.06);
-   --fc-accent-border: rgba(255, 255, 255, 0.22);
-   --fc-accent-text: #ffffff;
+   --fc-accent: var(--fc-color-primary, #6366F1);
+   --fc-accent-hover: var(--fc-color-accent, #4F46E5);
+   --fc-accent-active: #4338CA;
+   --fc-accent-soft: rgba(99, 102, 241, 0.18);
+   --fc-accent-subtle: rgba(99, 102, 241, 0.1);
+   --fc-accent-border: rgba(99, 102, 241, 0.42);
+   --fc-accent-text: #C7D2FE;
 
-   --fc-primary: var(--fc-color-primary, #7B4664);
-   --fc-primary-hover: var(--fc-color-accent, #9F6496);
-   --fc-primary-soft: rgba(255, 255, 255, 0.12);
-   --fc-primary-border: rgba(255, 255, 255, 0.22);
+   --fc-primary: var(--fc-color-primary, #6366F1);
+   --fc-primary-hover: var(--fc-color-accent, #4F46E5);
+   --fc-primary-soft: rgba(99, 102, 241, 0.18);
+   --fc-primary-border: rgba(99, 102, 241, 0.42);
+
+   --fc-secondary: var(--fc-color-accent-secondary, #10B981);
+   --fc-secondary-soft: rgba(16, 185, 129, 0.16);
+   --fc-secondary-border: rgba(16, 185, 129, 0.36);
+   --fc-secondary-text: #6EE7B7;
 
    /* Important highlights & Attention indicators */
-   --fc-highlight: var(--fc-color-accent, #D39180);
-   --fc-highlight-soft: rgba(255, 255, 255, 0.12);
-   --fc-highlight-border: rgba(255, 255, 255, 0.22);
-   --fc-highlight-text: #ffffff;
+   --fc-highlight: var(--fc-color-accent-secondary, #14B8A6);
+   --fc-highlight-soft: rgba(20, 184, 166, 0.18);
+   --fc-highlight-border: rgba(20, 184, 166, 0.4);
+   --fc-highlight-text: #FFFFFF;
 
    /* Secondary controls, Badges & Supporting highlights */
-   --fc-badge-bg: rgba(255, 255, 255, 0.12);
-   --fc-badge-border: rgba(255, 255, 255, 0.22);
-   --fc-badge-text: var(--fc-color-foreground, #fcebf2);
+   --fc-badge-bg: rgba(20, 184, 166, 0.18);
+   --fc-badge-border: rgba(20, 184, 166, 0.36);
+   --fc-badge-text: #99F6E4;
 
    /* Semantic status tokens */
-   --fc-danger: #ef4444;
-   --fc-danger-hover: #f87171;
+   --fc-danger: #EF4444;
+   --fc-danger-hover: #F87171;
    --fc-danger-soft: rgba(239, 68, 68, 0.18);
    --fc-danger-border: rgba(239, 68, 68, 0.4);
-   --fc-danger-text: #f87171;
+   --fc-danger-text: #FCA5A5;
 
-   --fc-success: #22c55e;
-   --fc-success-hover: #4ade80;
+   --fc-success: #22C55E;
+   --fc-success-hover: #4ADE80;
    --fc-success-soft: rgba(34, 197, 94, 0.18);
    --fc-success-border: rgba(34, 197, 94, 0.4);
-   --fc-success-text: #4ade80;
+   --fc-success-text: #86EFAC;
 
-   --fc-warning: #f59e0b;
-   --fc-warning-hover: #fbbf24;
+   --fc-warning: #F59E0B;
+   --fc-warning-hover: #FBBF24;
    --fc-warning-soft: rgba(245, 158, 11, 0.18);
    --fc-warning-border: rgba(245, 158, 11, 0.4);
-   --fc-warning-text: #fef3c7;
+   --fc-warning-text: #FDE68A;
 
-   --fc-info: #3b82f6;
-   --fc-info-hover: #60a5fa;
-   --fc-info-soft: rgba(59, 130, 246, 0.2);
-   --fc-info-border: rgba(59, 130, 246, 0.45);
-   --fc-info-text: #eff6ff;
+   --fc-info: #60A5FA;
+   --fc-info-hover: #93C5FD;
+   --fc-info-soft: rgba(37, 99, 235, 0.2);
+   --fc-info-border: rgba(96, 165, 250, 0.4);
+   --fc-info-text: #BFDBFE;
 
    /* Shadows */
    --fc-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);

@@ -154,16 +154,16 @@
 }
 
 .fc-shortcuts-notice-success {
-  background-color: #ecfdf5;
-  color: #065f46;
-  border-bottom: 1px solid #a7f3d0;
+  background-color: var(--fc-success-soft);
+  color: var(--fc-success-text);
+  border-bottom: 1px solid var(--fc-success-border);
 }
 
 /* Recorder panel when remapping */
 .fc-shortcuts-recorder-panel {
   padding: 12px 18px;
-  background-color: #fefce8;
-  border-bottom: 1px solid #fef08a;
+  background-color: var(--fc-warning-soft);
+  border-bottom: 1px solid var(--fc-warning-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -179,12 +179,13 @@
 
 .fc-shortcuts-recorder-title {
   font-size: 0.85rem;
-  color: #713f12;
+  color: var(--fc-warning-text);
 }
 
 .fc-shortcuts-recorder-hint {
   font-size: 0.78rem;
-  color: #854d0e;
+  color: var(--fc-warning-text);
+  opacity: 0.9;
 }
 
 .fc-shortcuts-recorder-keys {
@@ -193,25 +194,25 @@
 }
 
 .fc-shortcut-kbd-recording {
-  border-color: #eab308 !important;
-  background-color: #fef9c3 !important;
-  color: #854d0e !important;
+  border-color: var(--fc-warning) !important;
+  background-color: var(--fc-warning-soft) !important;
+  color: var(--fc-warning-text) !important;
   font-size: 0.95rem !important;
   padding: 4px 10px !important;
   animation: pulse-ring 1.5s infinite;
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(234, 179, 8, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
 }
 
 .fc-shortcuts-conflict-badge {
   font-size: 0.78rem;
-  color: #b91c1c;
-  background-color: #fee2e2;
-  border: 1px solid #fca5a5;
+  color: var(--fc-danger-text);
+  background-color: var(--fc-danger-soft);
+  border: 1px solid var(--fc-danger-border);
   border-radius: 4px;
   padding: 4px 8px;
   width: 100%;
@@ -351,7 +352,7 @@
 
 .fc-shortcuts-unsaved-badge {
   font-size: 0.75rem;
-  color: #b45309;
+  color: var(--fc-warning-text);
   font-weight: 500;
 }
 

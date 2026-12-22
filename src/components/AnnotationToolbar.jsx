@@ -736,34 +736,17 @@ export function AnnotationToolbar({
                 <div className="fc-figma-sec-label">
                   <span>Reviewer Color</span>
                   <span className="fc-figma-sec-val" style={{ textTransform: 'uppercase' }}>
-                    {effectiveColor || '#3b82f6'}
+                    {effectiveColor || '#4F46E5'}
                   </span>
                 </div>
                 <div className="fc-figma-color-row" style={{ alignItems: 'center' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '4px 10px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                      borderRadius: '6px',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      width: '100%',
-                    }}
-                  >
+                  <div className="fc-figma-reviewer-pill">
                     <span
-                      style={{
-                        width: '14px',
-                        height: '14px',
-                        borderRadius: '50%',
-                        backgroundColor: effectiveColor || '#3b82f6',
-                        border: '1.5px solid #ffffff',
-                        flexShrink: 0,
-                      }}
+                      className="fc-figma-reviewer-dot"
+                      style={{ backgroundColor: effectiveColor || '#4F46E5' }}
                       aria-hidden="true"
                     />
-                    <span style={{ fontSize: '11px', color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <span className="fc-figma-reviewer-name">
                       {selectedAnnotation?.creatorName || 'Reviewer'}
                     </span>
                   </div>
@@ -813,6 +796,7 @@ export function AnnotationToolbar({
                   max="1.0"
                   step="0.05"
                   className="fc-figma-range"
+                  aria-label="Stroke opacity"
                   value={selectedAnnotation?.style?.strokeOpacity ?? activeDrawStyle.strokeOpacity ?? 1}
                   onChange={(e) => {
                     const val = Number(e.target.value);
@@ -891,6 +875,7 @@ export function AnnotationToolbar({
                         max="1.0"
                         step="0.05"
                         className="fc-figma-range"
+                        aria-label="Fill opacity"
                         value={selectedAnnotation?.style?.fillOpacity ?? activeDrawStyle.fillOpacity ?? 0.2}
                         onChange={(e) => {
                           const val = Number(e.target.value);
@@ -1043,6 +1028,7 @@ export function AnnotationToolbar({
                 </div>
                 <select
                   className="fc-figma-select"
+                  aria-label="Annotation layer"
                   value={effectiveLayerId}
                   onChange={(e) => {
                     const nextLid = e.target.value;
@@ -1071,6 +1057,7 @@ export function AnnotationToolbar({
                     <div className="fc-figma-sec-label">Priority</div>
                     <select
                       className="fc-figma-select"
+                      aria-label="Annotation priority"
                       value={selectedAnnotation.priority || 'medium'}
                       onChange={(e) => onUpdateAnnotationPriority?.(selectedAnnotation.id, e.target.value)}
                       disabled={!canEditSelected || isSelectedResolved || isSelectedLayerLocked || disabled}
@@ -1087,6 +1074,7 @@ export function AnnotationToolbar({
                     <div className="fc-figma-sec-label">Assignee</div>
                     <select
                       className="fc-figma-select"
+                      aria-label="Annotation assignee"
                       value={selectedAnnotation.assignedTo || ''}
                       onChange={(e) => onUpdateAnnotationAssignment?.(selectedAnnotation.id, e.target.value || null)}
                       disabled={!canEditSelected || isSelectedResolved || isSelectedLayerLocked || disabled}
@@ -1188,34 +1176,17 @@ export function AnnotationToolbar({
                 <div className="fc-figma-sec-label">
                   <span>Your Reviewer Color</span>
                   <span className="fc-figma-sec-val" style={{ textTransform: 'uppercase' }}>
-                    {activeDrawColor || '#3b82f6'}
+                    {activeDrawColor || '#4F46E5'}
                   </span>
                 </div>
                 <div className="fc-figma-color-row" style={{ alignItems: 'center' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '4px 10px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                      borderRadius: '6px',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      width: '100%',
-                    }}
-                  >
+                  <div className="fc-figma-reviewer-pill">
                     <span
-                      style={{
-                        width: '14px',
-                        height: '14px',
-                        borderRadius: '50%',
-                        backgroundColor: activeDrawColor || '#3b82f6',
-                        border: '1.5px solid #ffffff',
-                        flexShrink: 0,
-                      }}
+                      className="fc-figma-reviewer-dot"
+                      style={{ backgroundColor: activeDrawColor || '#4F46E5' }}
                       aria-hidden="true"
                     />
-                    <span style={{ fontSize: '11px', color: '#cbd5e1' }}>
+                    <span className="fc-figma-reviewer-name">
                       Auto-assigned by reviewer identity
                     </span>
                   </div>
@@ -1256,6 +1227,7 @@ export function AnnotationToolbar({
                   max="1.0"
                   step="0.05"
                   className="fc-figma-range"
+                  aria-label="Stroke opacity"
                   value={activeDrawStyle.strokeOpacity ?? 1}
                   onChange={(e) => onStyleChange?.({ strokeOpacity: Number(e.target.value) }, null)}
                 />
@@ -1310,6 +1282,7 @@ export function AnnotationToolbar({
                         max="1.0"
                         step="0.05"
                         className="fc-figma-range"
+                        aria-label="Fill opacity"
                         value={activeDrawStyle.fillOpacity ?? 0.2}
                         onChange={(e) => onStyleChange?.({ fillOpacity: Number(e.target.value) }, null)}
                       />
@@ -1356,6 +1329,7 @@ export function AnnotationToolbar({
                 </div>
                 <select
                   className="fc-figma-select"
+                  aria-label="Target drawing layer"
                   value={activeLayerId}
                   onChange={(e) => onActiveLayerChange?.(e.target.value)}
                 >
@@ -1509,6 +1483,7 @@ export function AnnotationToolbar({
                 </div>
                 <select
                   className="fc-figma-select"
+                  aria-label="Active layer"
                   value={activeLayerId}
                   onChange={(e) => onActiveLayerChange?.(e.target.value)}
                 >

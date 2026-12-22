@@ -1,33 +1,33 @@
 import { supabase } from './supabaseClient.js';
 
 /**
- * Authoritative default dual palettes specified for FrameCheck 2.0 (Figma-inspired).
- * Dark Mode: Deep gray canvas, high contrast foreground, Figma blue primary, purple accent, emerald secondary accent.
- * Light Mode: Clean white canvas, light gray surfaces, dark charcoal foreground, matching vibrant accents.
+ * Authoritative default dual palettes specified for FrameCheck 2.0 (Indigo & Slate SaaS).
+ * Dark Mode: Deep slate canvas, clean elevated panels, Indigo primary, Teal secondary collaboration accent.
+ * Light Mode: Soft Off-White (#F8FAFC) canvas, crisp White (#FFFFFF) cards/panels, Indigo (#4F46E5) primary, Dark Indigo (#4338CA) hover, Teal (#0D9488) secondary.
  */
 export const DEFAULT_THEME_PALETTES = Object.freeze({
   dark: Object.freeze({
-    background: '#1E1E1E',
-    primary: '#0D99FF',
-    secondary: '#2C2C2C',
-    accent: '#9747FF',
-    accentSecondary: '#14AE5C',
-    foreground: '#F5F5F5',
+    background: '#0F111A',
+    primary: '#6366F1',
+    secondary: '#161925',
+    accent: '#4F46E5',
+    accentSecondary: '#10B981',
+    foreground: '#F8FAFC',
   }),
   light: Object.freeze({
-    background: '#FFFFFF',
-    primary: '#0D99FF',
-    secondary: '#F0F0F0',
-    accent: '#9747FF',
-    accentSecondary: '#14AE5C',
-    foreground: '#242424',
+    background: '#F8FAFC',
+    primary: '#4F46E5',
+    secondary: '#FFFFFF',
+    accent: '#4338CA',
+    accentSecondary: '#0D9488',
+    foreground: '#0F172A',
   }),
 });
 
 /**
  * Backward compatibility alias for single-palette consumers.
  */
-export const DEFAULT_THEME_PALETTE = DEFAULT_THEME_PALETTES.dark;
+export const DEFAULT_THEME_PALETTE = DEFAULT_THEME_PALETTES.light;
 
 /**
  * Built-in curated presets for rapid Administrator customization.
@@ -36,11 +36,11 @@ export const DEFAULT_THEME_PALETTE = DEFAULT_THEME_PALETTES.dark;
 export const PRESET_THEMES = Object.freeze([
   {
     id: 'preset-figma',
-    name: 'FrameCheck Modern (Figma Pro Default)',
+    name: 'FrameCheck Modern (Indigo SaaS Default)',
     colors: {
       dark: { ...DEFAULT_THEME_PALETTES.dark },
       light: { ...DEFAULT_THEME_PALETTES.light },
-      ...DEFAULT_THEME_PALETTES.dark,
+      ...DEFAULT_THEME_PALETTES.light,
     },
     is_default: true,
   },
@@ -424,14 +424,22 @@ export function getCachedActiveTheme() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.colors) {
-        // Ensure both dark and light palettes exist
-        if (!parsed.colors.dark) {
-          parsed.colors.dark = { ...parsed.colors };
+        const isLegacyUntouchedDefault =
+          (parsed.id === 'default-active' || parsed.id === 'preset-figma') &&
+          ((parsed.colors?.dark?.primary === '#0D99FF' &&
+            parsed.colors?.light?.primary === '#0D99FF') ||
+            (parsed.colors?.dark?.background === '#0F172A' &&
+              parsed.colors?.dark?.primary === '#4F46E5'));
+        if (!isLegacyUntouchedDefault) {
+          // Ensure both dark and light palettes exist
+          if (!parsed.colors.dark) {
+            parsed.colors.dark = { ...parsed.colors };
+          }
+          if (!parsed.colors.light) {
+            parsed.colors.light = { ...DEFAULT_THEME_PALETTES.light };
+          }
+          return parsed;
         }
-        if (!parsed.colors.light) {
-          parsed.colors.light = { ...DEFAULT_THEME_PALETTES.light };
-        }
-        return parsed;
       }
     }
   } catch (err) {

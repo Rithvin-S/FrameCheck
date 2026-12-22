@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getAnnotationSemanticCategory } from '../services/annotationState.js';
 
 /**
  * Interactive Correction Comment Card for uploaders.
@@ -31,6 +32,7 @@ export function UploaderCommentCard({
   const isResolved = annotation.status === 'resolved';
   const reviewerName = annotation.creatorName || 'Reviewer';
   const hasComment = Boolean(annotation.comment && annotation.comment.trim());
+  const semanticCategory = getAnnotationSemanticCategory(annotation);
 
   return (
     <div
@@ -72,6 +74,21 @@ export function UploaderCommentCard({
             {isResolved ? '✓ Resolved' : 'Open Feedback'}
           </span>
         </div>
+
+        {semanticCategory ? (
+          <div className="fc-uiv-card-meta-row">
+            <span
+              className="fc-cat-badge"
+              style={{
+                backgroundColor: semanticCategory.background,
+                borderColor: semanticCategory.border,
+                color: semanticCategory.text,
+              }}
+            >
+              {semanticCategory.label}
+            </span>
+          </div>
+        ) : null}
 
         <div
           className={`fc-uiv-card-comment-box${

@@ -104,8 +104,8 @@ function renderUploaderBadge({
         width={width}
         height={height}
         rx={height / 2}
-        fill={isSelected ? '#0284c7' : color}
-        stroke={isSelected ? '#38bdf8' : '#ffffff'}
+        fill={isSelected ? '#4F46E5' : color}
+        stroke={isSelected ? '#4338CA' : '#ffffff'}
         strokeWidth={isSelected ? 2.5 : 1.5}
         className={`fc-uiv-ann-badge-rect${isSelected ? ' fc-uiv-ann-badge-selected' : ''}`}
         vectorEffect="non-scaling-stroke"
@@ -118,7 +118,7 @@ function renderUploaderBadge({
         fill="#ffffff"
         fontSize="10.5"
         fontWeight="bold"
-        fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        fontFamily="var(--fc-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif)"
         pointerEvents="none"
       >
         {labelText}
@@ -150,7 +150,7 @@ function UploaderAnnotationItem({
     ? String(annotation.geometry.tool).trim().toLowerCase()
     : null;
   const annType = tool || String(annotation.type || 'circle').trim().toLowerCase();
-  const creatorColor = getReviewerColor(annotation.createdBy || annotation.created_by) || annotation.color || '#3b82f6';
+  const creatorColor = getReviewerColor(annotation.createdBy || annotation.created_by) || annotation.color || '#4F46E5';
   const labelText = getAnnotationDisplayLabel(annotation);
   const statusDotColor = getCorrectionStatusDotColor(annotation);
   const statusLabel = getCorrectionStatusLabel(annotation);
@@ -199,8 +199,8 @@ function UploaderAnnotationItem({
       <g {...groupProps} key={annotation.id}>
         <path
           d={pinPathD}
-          fill={isSelected ? '#0284c7' : strokeColor}
-          stroke={isSelected ? '#38bdf8' : '#ffffff'}
+          fill={isSelected ? '#4F46E5' : strokeColor}
+          stroke={isSelected ? '#4338CA' : '#ffffff'}
           strokeWidth={isSelected ? 3 : 2}
           className="fc-uiv-ann-shape"
           vectorEffect="non-scaling-stroke"
@@ -222,7 +222,7 @@ function UploaderAnnotationItem({
           fill="#ffffff"
           fontSize={labelText.length > 3 ? '9.5' : '11'}
           fontWeight="bold"
-          fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          fontFamily="var(--fc-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif)"
           pointerEvents="none"
         >
           #{labelText}
@@ -588,7 +588,7 @@ function UploaderAnnotationItem({
             y={px.boxYPx + Math.min(18, px.boxHeightPx / 2 + 5)}
             fill="#1e293b"
             fontSize="11"
-            fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            fontFamily="var(--fc-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif)"
             pointerEvents="none"
           >
             {calloutText.length > 20 ? `${calloutText.slice(0, 19)}…` : calloutText}
@@ -716,7 +716,7 @@ function UploaderAnnotationItem({
             y={px.yPx + Math.min(18, px.heightPx / 2 + 5)}
             fill={strokeColor}
             fontSize="11"
-            fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            fontFamily="var(--fc-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif)"
             pointerEvents="none"
           >
             {contentText.length > 20 ? `${contentText.slice(0, 19)}…` : contentText}
@@ -837,7 +837,7 @@ export function UploaderAnnotationOverlay({
     >
       <defs>
         <filter id="fc-uiv-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#38bdf8" floodOpacity="0.9" />
+          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#4F46E5" floodOpacity="0.85" />
         </filter>
       </defs>
 
